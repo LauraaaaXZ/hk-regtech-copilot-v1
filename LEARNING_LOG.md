@@ -87,3 +87,21 @@ Known gap: letter-suffixed IDs ("5.1A") are not recognised; their text merges in
 | rewrite+expand | 5→4 | 8→8 |
 
 Case 1 rewrite dropped because the LLM queries literally say "SFC Code of Conduct" / "professional investors" — a document that now exists and is long, so its chunks win those queries. More coverage = more competition; single-stage top-k is starting to break, which motivates the two-stage (coarse recall → LLM rerank) design planned next.
+
+## 2026-12-02 · Case 4: pure AML/KYC
+
+**Scenario:** SFC-licensed broker onboarding a BVI holding company (two offshore layers), beneficial owner in a FATF increased-monitoring jurisdiction whose *brother* is a deputy minister, first HK$20m from a third-party company account, refuses intermediate share registers.
+
+**Two deliberate traps in the answer key:**
+- Siblings are not PEP family members (SFC AML Guideline 4.11.7(b): spouse, partner, child, parent, child's spouse/partner). Only the close-associate test (4.11.8) could apply, so PEP measures (4.11.12) are *conditional*, not automatic.
+- FATF grey list ("increased monitoring") → 4.13 extra care; 4.14 is for "call for action" (black list).
+- HKMA AML-2 has near-identical wording but binds banks → `wrong_regulator`.
+
+**Evaluator change:** dotted paragraph IDs ("4.10.3-4.10.6") cannot be enumerated, so chunks are now *ranges* compared as tuples ((4,10,3) ≤ (4,10,4) ≤ (4,10,6)). Cases 1 and 3 scores unchanged after the change (regression check).
+
+**Result: every strategy scores 0/6 at k=6-10; even at k=50, at most 1/6.**
+- Baseline: the Chinese scenario maps to almost no English tokens (synonym table has AI/tokenisation terms, no AML terms) → retrieves junk.
+- Rewrite: queries reach the right *section* (e.g. 4.11 PEP heading) but not the decisive *paragraph* (4.11.7 definition), and HKMA AML-2's parallel text takes slots (10 wrong-regulator chunks at k=50).
+- Expand: the AML guideline (354k chars) is far over the 25k cap.
+
+**Implication for the two-stage design:** a fine-stage reranker cannot recover what the coarse stage never retrieved. For long guidelines the coarse stage itself needs routing first — by regulator (an SFC-licensed firm → drop HKMA bank documents) and by chapter heading (CDD questions → Chapter 4) — before BM25.

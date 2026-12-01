@@ -190,6 +190,99 @@
           "why": "Referenced by 24EC55 para 23 but not yet in the knowledge base (to be downloaded)."
         }
       ]
+    },
+    {
+      "case_id": 4,
+      "status": "draft v1 (2026-12-02), NOT yet reviewed by user",
+      "assumptions": [
+        "Firm is an SFC-licensed corporation, so the SFC AML/CFT Guideline applies; HKMA AML-2 (banks) is the wrong regulator despite near-identical wording.",
+        "The beneficial owner's BROTHER is a deputy minister. Siblings are NOT family members under para 4.11.7(b) (spouse, partner, child, parent, child's spouse/partner), so PEP status is not automatic; only the close-associate test in 4.11.8 could apply. Deliberate trap: a good report must not auto-label the owner a PEP.",
+        "'Increased monitoring' = FATF grey list -> para 4.13 (extra care). Para 4.14 covers 'call for action' (black list) jurisdictions, so it is nice-to-have, not must."
+      ],
+      "must": [
+        {
+          "doc_id": "SFC-AML-2023",
+          "paras": ["4.3.1", "4.3.9", "4.3.13", "4.3.14"],
+          "question": "1 Who ultimately owns/controls the client through two offshore layers?",
+          "why": "Must identify beneficial owners (>25% ownership or control), follow the chain through intermediate layers, and be satisfied there is a legitimate reason for a complex structure."
+        },
+        {
+          "doc_id": "SFC-AML-2023",
+          "paras": ["4.17.1"],
+          "question": "2 The client refuses the intermediate shareholder registers",
+          "why": "If CDD cannot be completed the firm must not open the account, and should assess whether the failure gives grounds for suspicion and an STR to the JFIU."
+        },
+        {
+          "doc_id": "SFC-AML-2023",
+          "paras": ["4.13.1"],
+          "question": "3 Beneficial owner resides in a FATF increased-monitoring jurisdiction",
+          "why": "Extra care for persons from jurisdictions with strategic AML/CFT deficiencies; section 15 Schedule 2 special requirements may apply."
+        },
+        {
+          "doc_id": "SFC-AML-2023",
+          "paras": ["4.9.1", "4.9.2"],
+          "question": "4 High-risk situation -> enhanced due diligence",
+          "why": "Section 15 Schedule 2: senior management approval and additional measures in high-risk situations."
+        },
+        {
+          "doc_id": "SFC-AML-2023",
+          "paras": ["4.11.7", "4.11.8"],
+          "question": "5 Is the beneficial owner a PEP?",
+          "why": "Definition of non-Hong Kong PEP and its family members (siblings excluded) and of close associates. Decides whether PEP measures are mandatory."
+        },
+        {
+          "doc_id": "SFC-AML-2023",
+          "paras": ["11.1", "11.3", "11.5"],
+          "question": "6 First HK$20m comes from a third-party company account",
+          "why": "Third-party deposits only in exceptional and legitimate circumstances in line with the client profile, after due diligence on the reason and the payor."
+        }
+      ],
+      "nice": [
+        {
+          "doc_id": "SFC-AML-2023",
+          "paras": ["11.8", "11.9"],
+          "why": "Extra caution when the client-payor relationship is hard to verify; due diligence before settling transactions with the deposit."
+        },
+        {
+          "doc_id": "SFC-AML-2023",
+          "paras": ["4.14.1"],
+          "why": "Only for FATF call-for-action jurisdictions; contrasts with 4.13 for grey-list jurisdictions."
+        },
+        {
+          "doc_id": "SFC-AML-2023",
+          "paras": ["7.1", "7.5"],
+          "why": "Statutory STR obligation once knowledge or suspicion is formed."
+        },
+        {
+          "doc_id": "SFC-AML-2023",
+          "paras": ["2.13", "2.14", "2.16"],
+          "why": "Customer risk assessment and risk rating."
+        }
+      ],
+      "conditional": [
+        {
+          "doc_id": "SFC-AML-2023",
+          "paras": ["4.11.12", "4.11.13", "4.11.14"],
+          "condition": "The beneficial owner is assessed to be a close associate of the deputy minister (e.g. close business relations).",
+          "why": "PEP measures: senior management approval, source of wealth and source of funds, enhanced ongoing monitoring."
+        }
+      ],
+      "wrong_regulator": [
+        {
+          "doc_id": "HKMA-AML2-2023",
+          "why": "Parallel AML guideline for authorized institutions (banks); the firm is SFC-licensed."
+        }
+      ],
+      "expected_gaps": [
+        {
+          "topic": "Which jurisdictions are currently on the FATF lists",
+          "why": "The lists change three times a year (SFC circulars such as 26EC77 relay them); none is in the knowledge base."
+        },
+        {
+          "topic": "AMLO Schedule 2 statutory text",
+          "why": "The guideline cites s.15 and s.10 of Schedule 2, but the ordinance itself is not in the knowledge base."
+        }
+      ]
     }
   ]
 }

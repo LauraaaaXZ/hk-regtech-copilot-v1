@@ -28,5 +28,20 @@
       "Disclosure obligations for AI-generated investment advice or risk alerts to retail clients",
       "SFC AI guidelines and regulatory approval for using large language models in client onboarding"
     ]
+  },
+  "3b37204f58396e40": {
+    "backend": "hkubs_gateway",
+    "model": "DeepSeek-V4-Flash",
+    "scenario": "某香港证监会持牌券商拟为一家新客户开立机构证券账户。该客户为在英属维尔京群岛注册的投资控股公司，经两层离岸公司持有，最终",
+    "queries": [
+      "\"client classification rules for investment holding company BVI under SFC Code of Conduct\"",
+      "\"beneficial owner residing in FATF enhanced monitoring jurisdiction enhanced due diligence requirements\"",
+      "\"politically exposed persons PEPs family member HKMA AML guidelines\"",
+      "\"third party fund transfer source of wealth verification SFC requirements\"",
+      "\"refusal to provide intermediate company share register red flags suspicious transaction reporting\"",
+      "\"expedited account opening client pressure waiver of KYC documentation SFC guidance\"",
+      "\"licensing obligations for SFC regulated entity accepting high risk offshore client\"",
+      "\"custody risk and asset segregation requirements for institutional client under SFC rules\""
+    ]
   }
 }
