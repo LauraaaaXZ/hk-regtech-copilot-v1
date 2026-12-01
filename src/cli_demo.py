@@ -45,8 +45,12 @@ def main() -> None:
         "--retrieval",
         type=str,
         default="routed",
-        choices=["routed", "baseline"],
-        help="routed: regulator routing + LLM query rewrite + RRF (default); baseline: single-query BM25",
+        choices=["routed", "routed_rerank", "baseline"],
+        help=(
+            "routed: regulator routing + LLM query rewrite + RRF (default); "
+            "routed_rerank: routed top-30 then LLM rerank (+1 gateway call); "
+            "baseline: single-query BM25"
+        ),
     )
     args = parser.parse_args()
 

@@ -142,8 +142,27 @@ CITE_RE = re.compile(
 )
 
 
+# "[SFC-24EC55#para26, 30]" or "#para14-15, 18": extra paragraphs after a comma belong
+# to the same document. Without this, multi-paragraph citations were under-counted.
+_CITE_LIST_RE = re.compile(
+    r"([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+)#para([\d.]+(?:-[\d.]+)?)(?:\([a-z]+\))?"
+    r"((?:\s*[,，、]\s*[\d.]+(?:-[\d.]+)?(?:\([a-z]+\))?)+)"
+)
+
+
+def expand_citations(report: str) -> list[str]:
+    """All cited chunk-style IDs, with comma-listed paragraphs expanded."""
+    cited = CITE_RE.findall(report)
+    for doc, _first, rest in _CITE_LIST_RE.findall(report):
+        for extra in re.split(r"\s*[,，、]\s*", rest.strip(" ,，、")):
+            extra = re.sub(r"\([a-z]+\)$", "", extra)  # "26(c)" -> "26"
+            if extra:
+                cited.append(f"{doc}#para{extra}")
+    return cited
+
+
 def cited_spans(report: str) -> list:
-    return [s for s in (span_of_chunk(c) for c in CITE_RE.findall(report)) if s]
+    return [s for s in (span_of_chunk(c) for c in expand_citations(report)) if s]
 
 
 def check_citations(report: str, chunks: list[dict], wrong_docs: set[str]) -> dict:
@@ -151,7 +170,7 @@ def check_citations(report: str, chunks: list[dict], wrong_docs: set[str]) -> di
     (the model may cite para15 of chunk para14-16)."""
     ev_ids = {c["chunk_id"] for c in chunks}
     ev_spans = [s for s in (span_of_chunk(c["chunk_id"]) for c in chunks) if s]
-    cited = CITE_RE.findall(report)
+    cited = expand_citations(report)
     fabricated, wrong_reg = [], []
     for cid in cited:
         sp = span_of_chunk(cid)

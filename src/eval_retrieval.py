@@ -128,7 +128,16 @@ ROUTED = {
 ROUTED.update({f"{short}+soft+rrf": make_routed(version, "soft", "rrf") for short, version in _VERSIONS})
 
 
+def strat_rerank(retriever, scenario: str, k: int) -> list[dict]:
+    """Two-stage: coarse top-30 (v1 + soft routing + RRF), LLM rerank, keep k."""
+    from rerank import rerank
+
+    candidates = make_routed("v1", "soft", "rrf")(retriever, scenario, 30)
+    return rerank(scenario, candidates, k)[0]
+
+
 STRATEGIES = {
+    "rerank": strat_rerank,
     **ROUTED,
     "rw_typed": strat_rw_typed,  # A1: classify scenario type, then type checklist
     "rw_free": strat_rw_free,  # A2: no checklist (control)

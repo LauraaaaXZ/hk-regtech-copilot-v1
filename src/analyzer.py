@@ -170,13 +170,25 @@ def retrieve(
     if strategy == "baseline":
         chunks = retriever.search(scenario, top_k=top_k, regulator_filter=regulator_filter)
     else:
+        # "routed_rerank": coarse top-30, then the LLM reranker keeps top_k (rerank.py).
+        coarse_k = max(top_k, 30) if strategy == "routed_rerank" else top_k
         try:
             info["queries"] = generate_queries(scenario)
-            chunks = multi_query_search(retriever, info["queries"], top_k, weights, merge="rrf")
+            chunks = multi_query_search(retriever, info["queries"], coarse_k, weights, merge="rrf")
         except Exception as exc:  # noqa: BLE001 - degrade gracefully, report why
             info["strategy"] = "routed_fallback_bm25"
             info["fallback_reason"] = f"{type(exc).__name__}: {str(exc)[:200]}"
             chunks = retriever.search(scenario, top_k=top_k, regulator_weights=weights)
+        if info["strategy"] == "routed_rerank":
+            try:
+                from rerank import rerank
+
+                chunks, rr_info = rerank(scenario, chunks, top_k)
+                info.update(rr_info)
+            except Exception as exc:  # noqa: BLE001
+                info["strategy"] = "routed_rerank_failed_using_coarse"
+                info["fallback_reason"] = f"{type(exc).__name__}: {str(exc)[:200]}"
+                chunks = chunks[:top_k]
         if regulator_filter:  # user-selected filter in the web UI
             chunks = [c for c in chunks if c.get("regulator") in regulator_filter]
     return chunks, info
@@ -227,6 +239,11 @@ def build_dry_run_report(
     ]
     if info.get("fallback_reason"):
         lines.append(f"- ⚠️ 已退回单条 BM25 检索，原因：`{info['fallback_reason']}`")
+    if "llm_picked" in info:
+        lines.append(
+            f"- 精排：LLM 从 30 条候选中挑选并排序 {info['llm_picked']} 条"
+            f"（编造的 ID {len(info.get('invented_ids', []))} 个，已丢弃）"
+        )
     if info.get("dropped_for_budget"):
         lines.append(f"- ⚠️ 为满足字数上限，删去了排名最低的 {info['dropped_for_budget']} 条条款")
     if info.get("queries"):

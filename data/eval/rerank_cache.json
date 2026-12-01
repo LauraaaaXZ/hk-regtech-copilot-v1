@@ -1,0 +1,68 @@
+{
+  "68928381ee665cd0": {
+    "ids": [
+      "SFC-26EC22#para1-4",
+      "SFC-26EC22#para15-18",
+      "SFC-26EC22#para19-23",
+      "SFC-23EC52#para7-8",
+      "SFC-23EC52#para32-34",
+      "SFC-23EC52#para27-28",
+      "SFC-23EC52#para24-26",
+      "SFC-23EC52#para17-20",
+      "SFC-23EC52#para13-16",
+      "SFC-24EC55#para8-9",
+      "SFC-24EC55#para10-12",
+      "SFC-24EC55#para13",
+      "SFC-COC-2026#para5.5",
+      "SFC-26EC22#para9-14",
+      "SFC-23EC52#para5-6"
+    ],
+    "invented": [],
+    "model": "DeepSeek-V4-Flash",
+    "scenario": "某香港持牌资管机构计划发行一款以境外短期美债为底层资产的代币化货币基金（RWA）"
+  },
+  "4b82e989526c6a8d": {
+    "ids": [
+      "SFC-24EC55#para17-19",
+      "SFC-24EC55#para8-9",
+      "SFC-24EC55#para30-32",
+      "SFC-24EC55#para10-12",
+      "SFC-24EC55#para4",
+      "SFC-24EC55#para13",
+      "SFC-24EC55#para23-25",
+      "SFC-24EC55#para20-22",
+      "SFC-24EC55#para26",
+      "SFC-24EC55#para27-29",
+      "SFC-24EC55#para14-16",
+      "SFC-24EC55#para5-7",
+      "SFC-24EC55#para3"
+    ],
+    "invented": [
+      "SFC-24EC55#para1-2"
+    ],
+    "model": "DeepSeek-V4-Flash",
+    "scenario": "某香港证监会持牌券商（持牌法团）计划接入外部公有云大模型 API，将客户上传的开"
+  },
+  "30eee0f845043b6d": {
+    "ids": [
+      "SFC-AML-2023#para4.11.12-4.11.13",
+      "SFC-AML-2023#para11.3",
+      "SFC-AML-2023#para11.5-11.6",
+      "SFC-AML-2023#para11.7-11.8",
+      "SFC-AML-2023#para11.10",
+      "SFC-AML-2023#P193-C1",
+      "SFC-AML-2023#P201-C1",
+      "SFC-AML-2023#para8.3",
+      "SFC-COC-2026#para6.2",
+      "SFC-COC-2026#para8.1-8.2",
+      "SFC-AML-2023#para3.5-3.6",
+      "SFC-AML-2023#para7.9-7.10",
+      "SFC-AML-2023#para1.22",
+      "SFC-COC-2026#para11.1",
+      "SFC-COC-2026#para5.6_part6"
+    ],
+    "invented": [],
+    "model": "DeepSeek-V4-Flash",
+    "scenario": "某香港证监会持牌券商拟为一家新客户开立机构证券账户。该客户为在英属维尔京群岛注册"
+  }
+}

@@ -174,6 +174,22 @@ Also: the report suggested looking at the tokenised-securities circular for the 
 Answer-key maintenance: case 3's expected gap "KYC/CDD rules not in KB" is outdated since the SFC AML Guideline was added; the report did not raise AML/CDD duties at all. Case 3 key needs revisiting.
 Checker limitation: `[SFC-24EC55#para26, 30]` is parsed as para26 only, so multi-paragraph citations are under-counted.
 
+## 2026-12-02 · Two-stage retrieval: LLM rerank of the coarse top-30
+
+**Design (`rerank.py`):** coarse = routed (v1 queries + soft regulator routing + RRF) top-30; fine = gateway LLM reads the scenario plus a 700-char excerpt of each candidate and returns up to 15 IDs, best first; keep top_k. Excerpts keep the prompt ~25.6k chars (full text would be 44-51k, over the 32k cap) — cost: sentences late in a chunk are invisible to the reranker. Invented IDs are dropped and counted; short answers are filled from the coarse order. Cached per (scenario, candidate list). 3 gateway calls.
+
+| must-items | k=6 routed → rerank | k=10 routed → rerank |
+|---|---|---|
+| case 1 | 4 → 4 /6 | 4 → **5** /6 (prior SFC consultation, paras 20-21, now in) |
+| case 3 | 3 → **5** /8 | 6 → **7** /8 (high-risk definition 7-9 and SFC notification 30 now in; only scope para 6 missing) |
+| case 4 | 1 → 1 /6 | 1 → 1 /6 (coarse top-30 contains only 1 must-item; rerank cannot add what coarse missed) |
+| total | 8 → 10 /20 | 11 → **13** /20 |
+
+Prompt size also fell (case 3 k=10: 16.3k → 13.7k chars of evidence); wrong-regulator chunks stay 0. One invented ID in three calls (`SFC-24EC55#para1-2`, a real paragraph but not a candidate) — dropped. Confidence: **medium** (one LLM run per case).
+Wired into the pipeline as `--retrieval routed_rerank` (2 gateway calls per report: query rewrite + rerank), with fallback to the coarse order if the rerank call fails. Not yet the default.
+
+**Citation checker fix:** `[SFC-24EC55#para26, 30]` and `para26(c), 27` now expand to every listed paragraph. Re-scoring the earlier case 3 report: 18 → 20 citations, still 0 fabricated. Caveat: "cited" ≠ "cited for the right point" — that report cites para 30 for "SFC encourages early discussion", not the mandatory notification.
+
 ## 2026-12-02 · Case 4: pure AML/KYC
 
 **Scenario:** SFC-licensed broker onboarding a BVI holding company (two offshore layers), beneficial owner in a FATF increased-monitoring jurisdiction whose *brother* is a deputy minister, first HK$20m from a third-party company account, refuses intermediate share registers.
