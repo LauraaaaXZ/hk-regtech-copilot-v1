@@ -174,7 +174,12 @@ def retrieve(
         chunks = retriever.search(scenario, top_k=top_k, regulator_filter=regulator_filter)
     else:
         # "routed_rerank": coarse top-30, then the LLM reranker keeps top_k (rerank.py).
-        coarse_k = max(top_k, 30) if strategy == "routed_rerank" else top_k
+        # "routed_sections_rerank": coarse top-24 PLUS the top-2 chunks of each section
+        # the LLM picks from guideline headings (section_route.py), then rerank.
+        sections = strategy == "routed_sections_rerank"
+        coarse_k = {"routed_rerank": max(top_k, 30), "routed_sections_rerank": max(top_k, 24)}.get(
+            strategy, top_k
+        )
         try:
             info["queries"] = generate_queries(scenario)
             chunks = multi_query_search(retriever, info["queries"], coarse_k, weights, merge="rrf")
@@ -182,11 +187,24 @@ def retrieve(
             info["strategy"] = "routed_fallback_bm25"
             info["fallback_reason"] = f"{type(exc).__name__}: {str(exc)[:200]}"
             chunks = retriever.search(scenario, top_k=top_k, regulator_weights=weights)
-        if info["strategy"] == "routed_rerank":
+        if sections and info["strategy"] == strategy:
+            try:
+                from section_route import catalog, pick_sections, section_candidates
+
+                cat = catalog(retriever.chunks, {firm} if firm else None)
+                info["sections"] = pick_sections(scenario, cat)["sections"]
+                pool = {c["chunk_id"]: c for c in chunks}
+                for group in section_candidates(retriever, info["queries"], info["sections"], weights):
+                    for c in group[:2]:
+                        pool.setdefault(c["chunk_id"], c)
+                chunks = list(pool.values())
+            except Exception as exc:  # noqa: BLE001 - sections are an add-on; keep going
+                info["sections_error"] = f"{type(exc).__name__}: {str(exc)[:200]}"
+        if info["strategy"] in ("routed_rerank", "routed_sections_rerank"):
             try:
                 from rerank import rerank
 
-                chunks, rr_info = rerank(scenario, chunks, top_k)
+                chunks, rr_info = rerank(scenario, chunks, top_k, excerpt_chars=600 if sections else 700)
                 info.update(rr_info)
             except Exception as exc:  # noqa: BLE001
                 info["strategy"] = "routed_rerank_failed_using_coarse"
@@ -242,6 +260,8 @@ def build_dry_run_report(
     ]
     if info.get("fallback_reason"):
         lines.append(f"- ⚠️ 已退回单条 BM25 检索，原因：`{info['fallback_reason']}`")
+    if info.get("sections"):
+        lines.append("- 按标题选中的指引小节：" + "、".join(f"`{s}`" for s in info["sections"]))
     if "llm_picked" in info:
         lines.append(
             f"- 精排：LLM 从 30 条候选中挑选并排序 {info['llm_picked']} 条"
@@ -263,7 +283,7 @@ def build_dry_run_report(
     for rank, c in enumerate(chunks, start=1):
         lines.append(
             f"| {rank} | `{c['chunk_id']}` | {c['regulator']} | "
-            f"{c['doc_name']} — {c['section_or_page']} | {c['score']} |"
+            f"{c['doc_name']} — {c['section_or_page']} | {c.get('score', '—')} |"
         )
     lines.extend(
         [

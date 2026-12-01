@@ -45,10 +45,11 @@ def main() -> None:
         "--retrieval",
         type=str,
         default="routed_rerank",
-        choices=["routed", "routed_rerank", "baseline"],
+        choices=["routed", "routed_rerank", "routed_sections_rerank", "baseline"],
         help=(
             "routed: regulator routing + LLM query rewrite + RRF; "
             "routed_rerank: routed top-30 then LLM rerank, +1 gateway call (default); "
+            "routed_sections_rerank: + LLM picks guideline sections from headings, +1 more call; "
             "baseline: single-query BM25"
         ),
     )
@@ -87,7 +88,7 @@ def main() -> None:
         print(f"     WARNING fallback: {info['fallback_reason']}")
     print("-" * 72)
     for c in result["retrieved_chunks"]:
-        print(f"  - [{c['chunk_id']}] ({c['regulator']}, score={c['score']}) {c['section_or_page']}")
+        print(f"  - [{c['chunk_id']}] ({c['regulator']}, score={c.get('score', '-')}) {c['section_or_page']}")
 
 
 if __name__ == "__main__":

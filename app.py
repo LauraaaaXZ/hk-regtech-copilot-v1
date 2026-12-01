@@ -106,7 +106,7 @@ if st.button("🚀 生成可溯源合规初筛报告", type="primary"):
                     st.subheader(f"📎 命中的监管原文片段 ({len(res['retrieved_chunks'])})")
                     for c in res["retrieved_chunks"]:
                         with st.expander(
-                            f"[{c['chunk_id']}] {c['regulator']} · {c['section_or_page']} (score={c['score']})",
+                            f"[{c['chunk_id']}] {c['regulator']} · {c['section_or_page']} (score={c.get('score', '-')})",
                             expanded=True,
                         ):
                             st.caption(f"文件：{c['doc_name']} | 日期：{c.get('effective_date', 'N/A')}")

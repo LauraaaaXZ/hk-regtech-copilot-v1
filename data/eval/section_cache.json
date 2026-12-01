@@ -1,0 +1,38 @@
+{
+  "632fcce738b5ed86": {
+    "sections": [
+      "SFC-AML-2023 4.1",
+      "SFC-AML-2023 4.2",
+      "SFC-AML-2023 4.17",
+      "SFC-AML-2023 12.7",
+      "SFC-AML-2023 12.16",
+      "SFC-AML-2023 12.15"
+    ],
+    "invented": [],
+    "model": "DeepSeek-V4-Flash"
+  },
+  "a5e23a56a9e92f1e": {
+    "sections": [
+      "SFC-AML-2023 4.1",
+      "SFC-AML-2023 4.17",
+      "SFC-AML-2023 4.5",
+      "SFC-AML-2023 12.7",
+      "SFC-AML-2023 12.9",
+      "SFC-COC-2026 21.3"
+    ],
+    "invented": [],
+    "model": "DeepSeek-V4-Flash"
+  },
+  "defe03f15d387d0f": {
+    "sections": [
+      "SFC-AML-2023 4.3",
+      "SFC-AML-2023 4.11",
+      "SFC-AML-2023 4.13",
+      "SFC-AML-2023 4.9",
+      "SFC-AML-2023 4.17",
+      "SFC-AML-2023 4.14"
+    ],
+    "invented": [],
+    "model": "DeepSeek-V4-Flash"
+  }
+}

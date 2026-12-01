@@ -136,8 +136,64 @@ def strat_rerank(retriever, scenario: str, k: int) -> list[dict]:
     return rerank(scenario, candidates, k)[0]
 
 
+def _section_inputs(retriever, scenario: str):
+    from section_route import catalog, pick_sections, section_candidates
+
+    firm = detect_firm_regulator(scenario)
+    weights = regulator_weights(firm, "soft")
+    queries = generate_queries(scenario)
+    cat = catalog(retriever.chunks, {firm} if firm else None)
+    sections = pick_sections(scenario, cat)["sections"]
+    return weights, queries, section_candidates(retriever, queries, sections, weights)
+
+
+def strat_hroute_rerank(retriever, scenario: str, k: int) -> list[dict]:
+    """H1: top-3 chunks of each LLM-picked section join the coarse pool, then rerank."""
+    from rerank import rerank
+
+    weights, queries, per_sec = _section_inputs(retriever, scenario)
+    pool: dict[str, dict] = {c["chunk_id"]: c for group in per_sec for c in group}
+    for c in multi_query_search(retriever, queries, 30, weights, merge="rrf"):
+        if len(pool) >= 30:
+            break
+        pool.setdefault(c["chunk_id"], c)
+    return rerank(scenario, list(pool.values()), k)[0]
+
+
+def strat_hroute_slots(retriever, scenario: str, k: int) -> list[dict]:
+    """H2: no rerank; the best chunk of each picked section gets a guaranteed slot."""
+    weights, queries, per_sec = _section_inputs(retriever, scenario)
+    out: dict[str, dict] = {g[0]["chunk_id"]: g[0] for g in per_sec if g}
+    for c in multi_query_search(retriever, queries, k, weights, merge="rrf"):
+        if len(out) >= k:
+            break
+        out.setdefault(c["chunk_id"], c)
+    return list(out.values())[:k]
+
+
+def strat_hroute_add_rerank(retriever, scenario: str, k: int) -> list[dict]:
+    """H1b: section chunks are ADDED to the coarse pool instead of displacing it.
+
+    Pool = coarse top-24 + top-2 of each picked section (<= 36), 600-char excerpts
+    so the rerank prompt stays under the gateway's 32k cap.
+    """
+    from rerank import rerank
+
+    weights, queries, per_sec = _section_inputs(retriever, scenario)
+    pool: dict[str, dict] = {
+        c["chunk_id"]: c for c in multi_query_search(retriever, queries, 24, weights, merge="rrf")
+    }
+    for group in per_sec:
+        for c in group[:2]:
+            pool.setdefault(c["chunk_id"], c)
+    return rerank(scenario, list(pool.values()), k, excerpt_chars=600)[0]
+
+
 STRATEGIES = {
     "rerank": strat_rerank,
+    "hroute+rerank": strat_hroute_rerank,
+    "hroute_add+rerank": strat_hroute_add_rerank,
+    "hroute_slots": strat_hroute_slots,
     **ROUTED,
     "rw_typed": strat_rw_typed,  # A1: classify scenario type, then type checklist
     "rw_free": strat_rw_free,  # A2: no checklist (control)

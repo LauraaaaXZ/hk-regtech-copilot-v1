@@ -64,5 +64,137 @@
     "invented": [],
     "model": "DeepSeek-V4-Flash",
     "scenario": "某香港证监会持牌券商拟为一家新客户开立机构证券账户。该客户为在英属维尔京群岛注册"
+  },
+  "c4770ce851fcbd26": {
+    "ids": [
+      "SFC-26EC22#para19-23",
+      "SFC-23EC52#para7-8",
+      "SFC-26EC22#para15-18",
+      "SFC-23EC52#para10-12",
+      "SFC-23EC52#para27-28",
+      "SFC-23EC52#para13-16",
+      "SFC-23EC52#para24-26",
+      "SFC-23EC52#para32-34",
+      "SFC-26EC22#para5-8",
+      "SFC-AML-2023#para12.7-12.7.2",
+      "SFC-AML-2023#para12.15-12.15.1",
+      "SFC-AML-2023#para12.15.3",
+      "SFC-AML-2023#para4.1.2-4.1.3",
+      "SFC-AML-2023#para4.17-4.17.1",
+      "SFC-AML-2023#para12.7.3"
+    ],
+    "invented": [],
+    "model": "DeepSeek-V4-Flash",
+    "scenario": "某香港持牌资管机构计划发行一款以境外短期美债为底层资产的代币化货币基金（RWA）"
+  },
+  "7a83597a37d3cb99": {
+    "ids": [
+      "SFC-24EC55#para17-19",
+      "SFC-24EC55#para10-12",
+      "SFC-24EC55#para30-32",
+      "SFC-24EC55#para23-25",
+      "SFC-24EC55#para27-29",
+      "SFC-24EC55#para20-22",
+      "SFC-24EC55-APX#P1-C1",
+      "SFC-AML-2023#para4.1.4-4.1.5",
+      "SFC-AML-2023#para4.1.2-4.1.3",
+      "SFC-AML-2023#para4.17-4.17.1",
+      "SFC-COC-2026#para5.5",
+      "SFC-24EC55#para14-16",
+      "SFC-24EC55#para26",
+      "SFC-24EC55#para3",
+      "SFC-AML-2023#para12.7.4"
+    ],
+    "invented": [],
+    "model": "DeepSeek-V4-Flash",
+    "scenario": "某香港证监会持牌券商（持牌法团）计划接入外部公有云大模型 API，将客户上传的开"
+  },
+  "1e5a22cc32b3df33": {
+    "ids": [
+      "SFC-AML-2023#para4.3-4.3.2",
+      "SFC-AML-2023#para4.3.3-4.3.4",
+      "SFC-AML-2023#para4.11.12-4.11.13",
+      "SFC-AML-2023#para4.9-4.9.2",
+      "SFC-AML-2023#para4.13-4.13.1",
+      "SFC-AML-2023#para4.17-4.17.1",
+      "SFC-AML-2023#para11.3",
+      "SFC-AML-2023#para4.13.2",
+      "SFC-AML-2023#para4.11.15-4.11.16",
+      "SFC-AML-2023#para4.9.3",
+      "SFC-AML-2023#para4.14-4.14.2",
+      "SFC-AML-2023#para11.7-11.8",
+      "SFC-AML-2023#para11.10",
+      "SFC-AML-2023#para4.11.24",
+      "SFC-AML-2023#P193-C1"
+    ],
+    "invented": [],
+    "model": "DeepSeek-V4-Flash",
+    "scenario": "某香港证监会持牌券商拟为一家新客户开立机构证券账户。该客户为在英属维尔京群岛注册"
+  },
+  "b3030208dbc611f8": {
+    "ids": [
+      "SFC-26EC22#para15-18",
+      "SFC-26EC22#para5-8",
+      "SFC-26EC22#para19-23",
+      "SFC-23EC52#para27-28",
+      "SFC-23EC52#para32-34",
+      "SFC-23EC52#para7-8",
+      "SFC-23EC52#para24-26",
+      "SFC-23EC52#para13-16",
+      "SFC-23EC52#para17-20",
+      "SFC-26EC22#para9-14",
+      "SFC-24EC55#para8-9",
+      "SFC-COC-2026#para5.5",
+      "SFC-AML-2023#para4.1.2-4.1.3",
+      "SFC-AML-2023#para4.17-4.17.1",
+      "SFC-AML-2023#para12.7-12.7.2"
+    ],
+    "invented": [],
+    "model": "DeepSeek-V4-Flash",
+    "scenario": "某香港持牌资管机构计划发行一款以境外短期美债为底层资产的代币化货币基金（RWA）"
+  },
+  "dc651fcb6785935b": {
+    "ids": [
+      "SFC-24EC55#para17-19",
+      "SFC-24EC55#para8-9",
+      "SFC-24EC55#para30-32",
+      "SFC-24EC55#para10-12",
+      "SFC-24EC55#para13",
+      "SFC-24EC55#para20-22",
+      "SFC-24EC55#para26",
+      "SFC-24EC55#para27-29",
+      "SFC-24EC55#para23-25",
+      "SFC-24EC55#para14-16",
+      "SFC-24EC55#para5-7",
+      "SFC-AML-2023#para4.1.4-4.1.5",
+      "SFC-AML-2023#para4.17-4.17.1",
+      "SFC-AML-2023#para4.5-4.5.3",
+      "SFC-24EC55#para3"
+    ],
+    "invented": [],
+    "model": "DeepSeek-V4-Flash",
+    "scenario": "某香港证监会持牌券商（持牌法团）计划接入外部公有云大模型 API，将客户上传的开"
+  },
+  "26fa6a4324ab84c7": {
+    "ids": [
+      "SFC-AML-2023#para4.11.12-4.11.13",
+      "SFC-AML-2023#para4.13-4.13.1",
+      "SFC-AML-2023#para11.3",
+      "SFC-AML-2023#para4.9-4.9.2",
+      "SFC-AML-2023#para4.3-4.3.2",
+      "SFC-AML-2023#para4.17-4.17.1",
+      "SFC-AML-2023#para11.5-11.6",
+      "SFC-AML-2023#para4.13.2",
+      "SFC-AML-2023#para11.7-11.8",
+      "SFC-AML-2023#para11.10",
+      "SFC-AML-2023#P193-C1",
+      "SFC-AML-2023#para4.3.3-4.3.4",
+      "SFC-AML-2023#para4.14-4.14.2",
+      "SFC-AML-2023#para4.11.24",
+      "SFC-AML-2023#para4.9.3"
+    ],
+    "invented": [],
+    "model": "DeepSeek-V4-Flash",
+    "scenario": "某香港证监会持牌券商拟为一家新客户开立机构证券账户。该客户为在英属维尔京群岛注册"
   }
 }

@@ -47,14 +47,15 @@ Candidates:
 {candidates}"""
 
 
-def _excerpt(chunk: dict[str, Any]) -> str:
+def _excerpt(chunk: dict[str, Any], limit: int = EXCERPT_CHARS) -> str:
     text = re.sub(r"\s+", " ", chunk["text"]).strip()
-    return text[:EXCERPT_CHARS] + (" ..." if len(text) > EXCERPT_CHARS else "")
+    return text[:limit] + (" ..." if len(text) > limit else "")
 
 
-def build_prompt(scenario: str, candidates: list[dict[str, Any]]) -> str:
+def build_prompt(scenario: str, candidates: list[dict[str, Any]], excerpt_chars: int = EXCERPT_CHARS) -> str:
     blocks = [
-        f"[{c['chunk_id']}] ({c['regulator']} | {c['doc_name'][:70]} | {c['section_or_page']})\n{_excerpt(c)}"
+        f"[{c['chunk_id']}] ({c['regulator']} | {c['doc_name'][:70]} | {c['section_or_page']})\n"
+        f"{_excerpt(c, excerpt_chars)}"
         for c in candidates
     ]
     return RERANK_PROMPT.format(
@@ -62,10 +63,16 @@ def build_prompt(scenario: str, candidates: list[dict[str, Any]]) -> str:
     )
 
 
-def llm_rank_ids(scenario: str, candidates: list[dict[str, Any]], use_cache: bool = True) -> dict[str, Any]:
+def llm_rank_ids(
+    scenario: str,
+    candidates: list[dict[str, Any]],
+    use_cache: bool = True,
+    excerpt_chars: int = EXCERPT_CHARS,
+) -> dict[str, Any]:
     """Return {"ids": [...ranked valid ids], "invented": [...], "model": ...}; cached."""
     cand_ids = [c["chunk_id"] for c in candidates]
-    key = hashlib.sha256(("v1\n" + scenario + "\n" + "|".join(cand_ids)).encode("utf-8")).hexdigest()[:16]
+    tag = "v1" if excerpt_chars == EXCERPT_CHARS else f"v1|x{excerpt_chars}"
+    key = hashlib.sha256((tag + "\n" + scenario + "\n" + "|".join(cand_ids)).encode("utf-8")).hexdigest()[:16]
     cache: dict[str, Any] = {}
     if use_cache and CACHE_PATH.exists():
         cache = json.loads(CACHE_PATH.read_text(encoding="utf-8"))
@@ -76,7 +83,7 @@ def llm_rank_ids(scenario: str, candidates: list[dict[str, Any]], use_cache: boo
 
     raw, model = call_hkubs_gateway(
         "You rank regulatory passages. Output only JSON.",
-        build_prompt(scenario, candidates),
+        build_prompt(scenario, candidates, excerpt_chars),
         max_tokens=800,
     )
     m = re.search(r"\[.*\]", raw, re.S)
@@ -100,9 +107,14 @@ def llm_rank_ids(scenario: str, candidates: list[dict[str, Any]], use_cache: boo
     return result
 
 
-def rerank(scenario: str, candidates: list[dict[str, Any]], top_k: int) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+def rerank(
+    scenario: str,
+    candidates: list[dict[str, Any]],
+    top_k: int,
+    excerpt_chars: int = EXCERPT_CHARS,
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """LLM order first, then fill from coarse order. Returns (chunks, info)."""
-    res = llm_rank_ids(scenario, candidates)
+    res = llm_rank_ids(scenario, candidates, excerpt_chars=excerpt_chars)
     by_id = {c["chunk_id"]: c for c in candidates}
     order = res["ids"] + [cid for cid in by_id if cid not in res["ids"]]
     info = {"llm_picked": len(res["ids"]), "invented_ids": res["invented"], "rerank_model": res["model"]}
