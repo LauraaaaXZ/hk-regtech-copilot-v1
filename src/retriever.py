@@ -65,6 +65,8 @@ class BilingualBM25Retriever:
         self.doc_tokens = [
             tokenize(
                 f"{c.get('regulator', '')} {c.get('doc_name', '')} "
+                # chunk["context"] (section heading) is deliberately NOT indexed: tested
+                # 2026-12-02, no gain on cases 1/3 and slightly worse on case 4.
                 f"{c.get('section_or_page', '')} {c.get('text', '')}",
                 expand_synonyms=False,
             )

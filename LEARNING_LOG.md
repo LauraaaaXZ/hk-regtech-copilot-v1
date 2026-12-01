@@ -116,6 +116,17 @@ Caveats: figures are each source's own benchmarks (Anthropic tested code, papers
 Operational gotchas: stream long responses (proxy kills idle connections), parse SSE as bytes (U+2028 inside JSON), send long requests sequentially, give reasoning models a large `max_tokens`.
 Data rule: a reseller's retention terms are unknown, so only public regulatory text and fictional scenarios go through it.
 
+## 2026-12-02 · Step 1 tried: section headings as retrieval context — no gain, reverted
+
+**What:** stored each chunk's section heading (e.g. "4.11 Politically exposed persons (PEPs)") as `context` and indexed it with BM25 (cheap, deterministic version of Anthropic's contextual retrieval).
+**Result (k = 6/10/20/50, baseline / rewrite / single15):** cases 1 and 3 identical; case 4 rewrite@20 fell 1/6 → 0/6. Reverted the indexing line; kept the `context` field (unused by retrieval, useful for chapter routing later). Re-run confirmed scores identical to before.
+**Why it didn't help:** per-query inspection showed rewritten queries already reach the right *section* (PEP query → 4.11 chunks ranked 1-5; third-party query → 11.x at ranks 3-5). Headings help find sections, which was not the bottleneck. Also SFC and HKMA AML guidelines share the same headings, so the boost went to both.
+**Real bottlenecks found for case 4:**
+1. The rewrite prompt's "generic" checklist is investment-product oriented (product classification, technology and custody, distribution). On a KYC onboarding case it produced 4 of 8 off-topic queries (client classification, licensing, custody). A checklist that looks neutral can still be biased toward the cases it was written on.
+2. Round-robin merge at k=6 gives each query one slot first, so off-topic queries take slots.
+3. HKMA AML-2's parallel paragraphs compete (regulator filter needed).
+Lesson: a technique with strong published gains can do nothing on our data when it does not target our actual failure. Diagnose per query before adding components.
+
 ## 2026-12-02 · Case 4: pure AML/KYC
 
 **Scenario:** SFC-licensed broker onboarding a BVI holding company (two offshore layers), beneficial owner in a FATF increased-monitoring jurisdiction whose *brother* is a deputy minister, first HK$20m from a third-party company account, refuses intermediate share registers.

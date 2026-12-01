@@ -311,6 +311,15 @@ def chunk_guideline_pdf(
         # "4.10" followed by "4.10.1": a sub-section heading, start a new chunk there.
         return i + 1 < len(ids) and ids[i + 1].startswith(ids[i] + ".")
 
+    # Section titles for contextual retrieval: "4.11" -> "Politically exposed persons
+    # (PEPs) ...". A paragraph like 4.11.7 never repeats its section's name, so without
+    # this it can't match a query about PEPs by keywords alone.
+    headings = {
+        paras[i][0]: paras[i][2][:120]
+        for i in range(len(paras))
+        if paras[i][0].count(".") == 1 and is_heading(i)
+    }
+
     def flush() -> None:
         first, last = group[0][0], group[-1][0]
         span = first if first == last else f"{first}-{last}"
@@ -320,11 +329,14 @@ def chunk_guideline_pdf(
             part_no[first] = part_no.get(first, 0) + 1
             chunk_id += f"_part{part_no[first]}"
             label += f" (part {part_no[first]})"
+        section_id = ".".join(first.split(".")[:2])
         chunks.append(
             {
                 **base,
                 "chunk_id": chunk_id,
                 "section_or_page": f"{label} (p.{group[0][1]})",
+                # Indexed for retrieval only; not sent to the model (prompt size cap).
+                "context": f"{section_id} {headings[section_id]}" if section_id in headings else "",
                 "text": "\n".join(f"{pid} {body}" for pid, _, body in group),
             }
         )
