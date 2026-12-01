@@ -42,7 +42,7 @@
 ---
 
 ## 4. 变更日志（Log）
-- `2026-12-02`：报告流程默认检索改为 `routed`（规则判定机构监管者并对另一监管者文件降分 ×0.3 → gateway LLM 生成英文检索问题 → RRF 融合），top_k 6→10；gateway 失败自动退回 BM25 并在报告中注明；hkubs_gateway 模式下 prompt 限制在 30,000 字符内（gateway 上限 32,000）。`--retrieval baseline` 可切回旧检索。评估：三个 case 合计 must 命中 8/20 → 11/20（k=10）。
+- `2026-12-02`：报告流程默认检索改为 `routed`（规则判定机构监管者并对另一监管者文件降分 ×0.3 → gateway LLM 生成英文检索问题 → RRF 融合），top_k 6→10；gateway 失败自动退回 BM25 并在报告中注明；hkubs_gateway 模式下 prompt 限制在 30,000 字符内（gateway 上限 32,000）。`--retrieval baseline` 可切回旧检索。评估：三个 case 合计 must 命中 2/20（原单条 BM25）→ 11/20（k=10）。
 - `2026-12-02`：新增 SFC 反洗钱指引、操守准则、HKMA AML-2、SFC 24EC55；新增 case 4（纯 AML/KYC）；评估脚本 `src/eval_retrieval.py` 与标准答案 `data/eval/gold_answers.json`；设计决策记录见 `LEARNING_LOG.md`。
 - `2026-12-01`：换入 SFC/HKMA 官方原文（含 HKMA 2026-10 AI 监管指引）；检索改为按子句保底召回 + 补充 SFC 术语同义词（零售→public）+ 脚注降权；默认 top_k 4→6。
 - `2026-12-01`：初始化 `hk-regtech-copilot-v1` 完整可移植骨架，内置 3 份公开要点样本与 3 个测试场景，完成冒烟测试。

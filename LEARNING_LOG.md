@@ -163,7 +163,7 @@ Design choices:
 - **Size guard**: for `hkubs_gateway`, drop lowest-ranked chunks until system + user prompt ≤ 30,000 chars (gateway cap 32,000). Tested: 40 chunks → 13 kept, 29,936 chars. Current cases use 18-23k at k=10, so nothing is dropped.
 - **Transparency**: the dry-run report and CLI print the strategy, detected regulator, generated queries, prompt size and any chunks dropped, so a reviewer can see why each clause was chosen.
 - `--retrieval baseline` keeps the old path available for A/B comparison.
-Expected effect (must-items, k=10, cases 1+3+4): baseline 8/20 → routed 11/20; case 4 still 1/6 (coarse retrieval misses; see autonomous-run notes).
+Expected effect (must-items, k=10, cases 1+3+4): previous pipeline (single-query BM25) 2/20 → routed 11/20; case 4 still 1/6 (coarse retrieval misses; see autonomous-run notes).
 
 ## 2026-12-02 · Case 4: pure AML/KYC
 
