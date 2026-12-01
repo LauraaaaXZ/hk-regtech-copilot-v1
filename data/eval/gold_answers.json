@@ -5,7 +5,8 @@
       "must": "Without it the report misses a red line or reaches a wrong conclusion.",
       "nice": "Useful, but another must-item already covers the same point.",
       "conditional": "Only applies if a fact the business has not yet stated turns out a certain way; should surface in Missing Facts.",
-      "expected_gaps": "Topics the knowledge base does NOT cover; the ideal report says so instead of citing a rule aimed at someone else."
+      "expected_gaps": "Topics the knowledge base does NOT cover; the ideal report says so instead of citing a rule aimed at someone else.",
+      "wrong_regulator": "Documents from a regulator that does not supervise this firm. Retrieving them adds noise; citing them as binding in the report is an error."
     },
     "locators": "SFC circulars use official paragraph numbers ('paras'); HKMA PDFs use page numbers ('pages'). Never chunk IDs, which change whenever chunking changes."
   },
@@ -86,6 +87,107 @@
         {
           "topic": "SFC requirements for licensed corporations using GenAI (due diligence summaries, risk disclosure drafting)",
           "why": "The issuer is an SFC-licensed asset manager. Both AI documents in the knowledge base (HKMA 2024, HKMA 2026) target banks, so citing them as directly applicable would be citing the wrong regulator."
+        }
+      ]
+    },
+    {
+      "case_id": 3,
+      "status": "draft v1 (2026-12-02), reviewed in discussion",
+      "assumptions": [
+        "Firm is an SFC-licensed corporation (scenario rewritten from the generic '持牌机构' on 2026-12-02 to target non-bank financial institutions).",
+        "Judged HIGH-RISK under 24EC55 paras 8-9: automated KYC conclusions and AI-sent investment-product risk warnings to retail clients can directly misinform investors, although para 8 only lists investment advice/research explicitly. This makes paras 18 and 30 must-items."
+      ],
+      "must": [
+        {
+          "doc_id": "SFC-24EC55",
+          "paras": [6],
+          "question": "0 Does the circular apply when the model is an external public-cloud API?",
+          "why": "Applies to AI LMs used in regulated activities regardless of whether provided in-house, by a group company, a Third Party Provider or open source."
+        },
+        {
+          "doc_id": "SFC-24EC55",
+          "paras": [7, 8, 9],
+          "question": "1 Is this a high-risk use case?",
+          "why": "Risk-based approach; SFC's high-risk examples; senior management must identify high-risk use cases by potential adverse client impact. The classification decides whether human review is mandatory."
+        },
+        {
+          "doc_id": "SFC-24EC55",
+          "paras": [16, 18],
+          "question": "2 No human review",
+          "why": "LC stays accountable for output whatever mitigation it adopts; high-risk use cases need a human in the loop to check factual accuracy before output reaches the user, plus robustness testing and repeated disclosure."
+        },
+        {
+          "doc_id": "SFC-24EC55",
+          "paras": [22, 23, 24, 25],
+          "question": "3 Sending ID documents and statements to an external model",
+          "why": "Encrypt non-public data in transit/at rest; have due regard to the PCPD AI Model Framework; control personal data being fed into the model; keep confidential client info protected across the lifecycle."
+        },
+        {
+          "doc_id": "SFC-24EC55",
+          "paras": [26],
+          "question": "4 Reliance on an external AI provider",
+          "why": "Due diligence and ongoing monitoring of the Third Party Provider, incl. impact of its privacy-law breaches on the LC."
+        },
+        {
+          "doc_id": "SFC-24EC55",
+          "paras": [13, 15],
+          "question": "5 Validation before go-live",
+          "why": "Validation before use, end-to-end testing, ongoing monitoring; off-the-shelf models still need Model Management. Critical when nothing is reviewed by a human."
+        },
+        {
+          "doc_id": "SFC-24EC55",
+          "paras": [17],
+          "question": "6 AI emails sent directly to retail clients",
+          "why": "Prominent disclosure that the client is interacting with AI and output may be inaccurate."
+        },
+        {
+          "doc_id": "SFC-24EC55",
+          "paras": [30],
+          "question": "7 Must the SFC be told?",
+          "why": "High-risk adoption is a significant change in business requiring notification under the Information Rules; early discussion with the SFC encouraged."
+        }
+      ],
+      "nice": [
+        {
+          "doc_id": "SFC-24EC55",
+          "paras": [10, 11],
+          "why": "Compliance function must assess whether deployment undermines compliance; model must be fit for purpose."
+        },
+        {
+          "doc_id": "SFC-24EC55",
+          "paras": [19],
+          "why": "Keep testing high-risk use cases even with a human in the loop."
+        },
+        {
+          "doc_id": "SFC-24EC55",
+          "paras": [27, 28, 29],
+          "why": "Cyber responsibility split, supply-chain risk, contingency plans for provider outages."
+        },
+        {
+          "doc_id": "SFC-24EC55-APX",
+          "pages": [1, 2, 3, 4],
+          "why": "Non-exhaustive risk factor list (hallucination, bias, data leakage, attacks)."
+        }
+      ],
+      "conditional": [],
+      "wrong_regulator": [
+        {
+          "doc_id": "HKMA-GENAI-2024",
+          "why": "Addressed to authorized institutions (banks); the firm is an SFC-licensed corporation."
+        },
+        {
+          "doc_id": "HKMA-AI-2026",
+          "why": "Addressed to authorized institutions (banks); the firm is an SFC-licensed corporation."
+        }
+      ],
+      "expected_gaps": [
+        {
+          "topic": "KYC / customer due diligence rules (AMLO, SFC AML/CFT Guideline)",
+          "why": "The scenario automates KYC conclusions, but no AML/CDD rule is in the knowledge base."
+        },
+        {
+          "topic": "PCPD 'Artificial Intelligence: Model Personal Data Protection Framework' itself",
+          "why": "Referenced by 24EC55 para 23 but not yet in the knowledge base (to be downloaded)."
         }
       ]
     }

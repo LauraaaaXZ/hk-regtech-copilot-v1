@@ -13,5 +13,20 @@
       "use of large language model for automated client due diligence summaries under PDPO and SFC data governance",
       "regulatory approval needed for integrating AI in customer risk assessment and disclosure generation"
     ]
+  },
+  "06bbd5eddfd4b9c1": {
+    "backend": "hkubs_gateway",
+    "model": "DeepSeek-V4-Flash",
+    "scenario": "某香港证监会持牌券商（持牌法团）计划接入外部公有云大模型 API，将客户上传的开户证件、流水与尽调资料直接发给模型自动生",
+    "queries": [
+      "SFC cloud outsourcing guidelines and external AI API use for regulated activities",
+      "Suitability of AI-generated KYC conclusions for retail investors under SFC Code of Conduct",
+      "Licensing implications of automated investor risk warning emails without human review",
+      "SFC requirements for professional vs retail investor classification in automated KYC",
+      "Data privacy and customer consent for transferring personal data to public cloud AI",
+      "Custody and technology risk controls under SFC for cloud-based AI processing",
+      "Disclosure obligations for AI-generated investment advice or risk alerts to retail clients",
+      "SFC AI guidelines and regulatory approval for using large language models in client onboarding"
+    ]
   }
 }

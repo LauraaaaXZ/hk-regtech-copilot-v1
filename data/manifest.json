@@ -18,6 +18,24 @@
     "status": "official_text"
   },
   {
+    "doc_id": "SFC-24EC55",
+    "regulator": "SFC",
+    "doc_name": "Circular to licensed corporations - Use of generative AI language models (24EC55)",
+    "effective_date": "2024-11-12",
+    "source_url": "https://apps.sfc.hk/edistributionWeb/gateway/EN/circular/doc?refNo=24EC55",
+    "filename": "sfc_24EC55.txt",
+    "status": "official_text"
+  },
+  {
+    "doc_id": "SFC-24EC55-APX",
+    "regulator": "SFC",
+    "doc_name": "Appendix to 24EC55 - Non-exhaustive list of risk factors in relation to the use of generative AI language models",
+    "effective_date": "2024-11-12",
+    "source_url": "https://apps.sfc.hk/edistributionWeb/gateway/EN/circular/openAppendix?refNo=24EC55&appendix=0",
+    "filename": "sfc_24EC55_appendix.pdf",
+    "status": "official_pdf"
+  },
+  {
     "doc_id": "HKMA-TOKDIST-2024",
     "regulator": "HKMA",
     "doc_name": "Sale and distribution of tokenised products",

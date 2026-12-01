@@ -88,6 +88,12 @@ def score(chunks: list[dict], gold_case: dict) -> dict:
         "missed": missed,
         # Cost side of the tradeoff: how much text the model has to read.
         "prompt_chars": sum(len(c["text"]) for c in chunks),
+        # Noise: chunks from a regulator that doesn't supervise this firm. Not an error
+        # by itself, but it invites the model to cite the wrong rules.
+        "wrong_reg": sum(
+            c["doc_id"] in {w["doc_id"] for w in gold_case.get("wrong_regulator", [])}
+            for c in chunks
+        ),
     }
 
 
@@ -103,7 +109,10 @@ def main() -> None:
 
     for case in gold["cases"]:
         print(f"\n=== Case {case['case_id']}  (must items: {len(case['must'])}) ===")
-        print(f"{'strategy':<12} {'k':>3} | {'must items':>10} | {'must paras':>10} | {'prompt chars':>12} | missed items")
+        print(
+            f"{'strategy':<14} {'k':>3} | {'must items':>10} | {'must paras':>10} | "
+            f"{'prompt chars':>12} | {'wrong-reg':>9} | missed items"
+        )
         for name in args.strategy:
             for k in args.k:
                 chunks = STRATEGIES[name](retriever, scenarios[case["case_id"]], k)
@@ -112,8 +121,8 @@ def main() -> None:
                 ph, pt = r["para_recall"]
                 missed = "; ".join(f"{m['doc_id']} {m.get('paras', m.get('pages'))}" for m in r["missed"])
                 print(
-                    f"{name:<12} {k:>3} | {ih:>4}/{it:<5} | {ph:>4}/{pt:<5} | "
-                    f"{r['prompt_chars']:>12,} | {missed or '-'}"
+                    f"{name:<14} {k:>3} | {ih:>4}/{it:<5} | {ph:>4}/{pt:<5} | "
+                    f"{r['prompt_chars']:>12,} | {r['wrong_reg']:>9} | {missed or '-'}"
                 )
 
 
