@@ -105,6 +105,17 @@ Honest audit: the retrieval fixes so far (sub-queries, hand-written CN→EN syno
 
 Caveats: figures are each source's own benchmarks (Anthropic tested code, papers, fiction — not regulations); a 2026 financial benchmark found BM25 beat a dense method, so gains are dataset-specific → always confirm on our own eval. "RAG complexity should be earned": add a component only when the eval shows it helps.
 
+## 2026-12-02 · Side-session experiments (multi-agent, model backends)
+
+**The HKUBS gateway rejects prompts over 32,000 characters** (gateway policy, `RequestTooLargeError`). Whole-document expansion produces 31-44k chars for cases 1/3, so it cannot be sent there; with a 24k evidence budget case 1 fell 6/6 → 3/6. Lesson: retrieval-only evals never send the prompt, so they hid a hard deployment limit. Every strategy needs a size budget per backend.
+
+**Multi-agent at retrieval (5 function perspectives × 3 queries, 5 calls) lost** to a control of 1 call producing 15 queries from the same checklist, and pulled 8 wrong-regulator chunks into case 3. Splitting into perspectives added cost without recall.
+**Multi-agent at writing (7 calls) vs single writer (1 call)**, case 3: tie on measurable errors (0 fabricated, 0 wrong-regulator, 7/8 must-items cited); multi described gaps better. n=1, weak evidence.
+
+**Report-writer bake-off via GetRun (OpenAI-compatible reseller)**, same evidence: kimi-k3 6/6 and 8/8 with no hidden reasoning tokens; deepseek-v4-flash 6/6 but 0/8 (spent all tokens thinking, truncated); qwen3.8-flash over-refused (14 "not covered" flags); glm-5.3-flash 0/6 (truncated). All runs: 0 fabricated, 0 wrong-regulator citations. One run per case; prices unconfirmed.
+Operational gotchas: stream long responses (proxy kills idle connections), parse SSE as bytes (U+2028 inside JSON), send long requests sequentially, give reasoning models a large `max_tokens`.
+Data rule: a reseller's retention terms are unknown, so only public regulatory text and fictional scenarios go through it.
+
 ## 2026-12-02 · Case 4: pure AML/KYC
 
 **Scenario:** SFC-licensed broker onboarding a BVI holding company (two offshore layers), beneficial owner in a FATF increased-monitoring jurisdiction whose *brother* is a deputy minister, first HK$20m from a third-party company account, refuses intermediate share registers.
