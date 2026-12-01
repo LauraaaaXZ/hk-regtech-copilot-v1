@@ -1,0 +1,17 @@
+{
+  "6840ebf0585c97d7": {
+    "backend": "hkubs_gateway",
+    "model": "DeepSeek-V4-Flash",
+    "scenario": "某香港持牌资管机构计划发行一款以境外短期美债为底层资产的代币化货币基金（RWA），希望通过香港合作分销商向香港专业投资者",
+    "queries": [
+      "product classification of tokenised money market fund under SFC guidelines",
+      "investor eligibility requirements for professional investors and retail investors under Hong Kong securities laws",
+      "licensing requirements for issuing tokenised real-world asset products under SFC authorisation",
+      "technology risk and custody requirements for tokenised assets under SFC and HKMA regulations",
+      "disclosure obligations for tokenised fund products to investors under SFC Code of Conduct",
+      "distribution channel rules for selling tokenised fund through Hong Kong distributors to retail investors",
+      "use of large language model for automated client due diligence summaries under PDPO and SFC data governance",
+      "regulatory approval needed for integrating AI in customer risk assessment and disclosure generation"
+    ]
+  }
+}

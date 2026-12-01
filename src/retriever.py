@@ -178,6 +178,34 @@ def split_into_subqueries(query: str, min_chars: int = 6) -> list[str]:
     ]
 
 
+def expand_to_documents(
+    results: list[dict[str, Any]],
+    all_chunks: list[dict[str, Any]],
+    max_docs: int = 2,
+    max_doc_chars: int = 25_000,
+) -> list[dict[str, Any]]:
+    """Approach 1 ("parent-document" retrieval): for the top-ranked short documents,
+    hand the model the whole document instead of a few chunks.
+
+    Rationale: a compliance officer reads the whole circular once it is clearly
+    relevant, including paragraphs the business never mentioned (e.g. prior
+    consultation). Long documents (e.g. 61-page guidelines) stay chunk-level.
+    """
+    doc_sizes: dict[str, int] = {}
+    for c in all_chunks:
+        doc_sizes[c["doc_id"]] = doc_sizes.get(c["doc_id"], 0) + len(c["text"])
+
+    expand: list[str] = []
+    for c in results:  # results are ranked, so the first docs seen are the best
+        d = c["doc_id"]
+        if d not in expand and doc_sizes[d] <= max_doc_chars and len(expand) < max_docs:
+            expand.append(d)
+
+    expanded = [c for d in expand for c in all_chunks if c["doc_id"] == d]
+    others = [c for c in results if c["doc_id"] not in expand]
+    return expanded + others
+
+
 def format_chunks_for_prompt(chunks: list[dict[str, Any]]) -> str:
     if not chunks:
         return "（无匹配条款片段）"

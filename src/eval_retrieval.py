@@ -17,7 +17,8 @@ SRC_DIR = Path(__file__).resolve().parent
 BASE_DIR = SRC_DIR.parent
 sys.path.insert(0, str(SRC_DIR))
 
-from retriever import BilingualBM25Retriever  # noqa: E402
+from query_rewrite import generate_queries, multi_query_search  # noqa: E402
+from retriever import BilingualBM25Retriever, expand_to_documents  # noqa: E402
 
 GOLD_PATH = BASE_DIR / "data" / "eval" / "gold_answers.json"
 CASES_PATH = BASE_DIR / "data" / "test_cases.json"
@@ -45,10 +46,35 @@ def locations_in_item(item: dict) -> set[tuple[str, str, int]]:
     return {(item["doc_id"], kind, n) for n in item.get("paras", item.get("pages", []))}
 
 
-# --- Step 3: score one case at one k ----------------------------------------------
-def score(retriever, scenario: str, gold_case: dict, k: int) -> dict:
+# --- Strategies: each returns the chunks that would be sent to the model -----------
+def strat_baseline(retriever, scenario: str, k: int) -> list[dict]:
+    return retriever.search(scenario, top_k=k)
+
+
+def strat_expand_docs(retriever, scenario: str, k: int) -> list[dict]:
+    return expand_to_documents(retriever.search(scenario, top_k=k), retriever.chunks)
+
+
+def strat_rewrite(retriever, scenario: str, k: int) -> list[dict]:
+    return multi_query_search(retriever, generate_queries(scenario), k)
+
+
+def strat_rewrite_expand(retriever, scenario: str, k: int) -> list[dict]:
+    return expand_to_documents(strat_rewrite(retriever, scenario, k), retriever.chunks)
+
+
+STRATEGIES = {
+    "baseline": strat_baseline,
+    "expand_docs": strat_expand_docs,  # approach 1
+    "rewrite": strat_rewrite,  # approach 2
+    "rewrite+expand": strat_rewrite_expand,  # approach 3
+}
+
+
+# --- Step 3: score one set of retrieved chunks ------------------------------------
+def score(chunks: list[dict], gold_case: dict) -> dict:
     retrieved: set[tuple[str, str, int]] = set()
-    for chunk in retriever.search(scenario, top_k=k):
+    for chunk in chunks:
         retrieved |= locations_in_chunk(chunk["chunk_id"])
 
     must_items = gold_case["must"]
@@ -60,12 +86,15 @@ def score(retriever, scenario: str, gold_case: dict, k: int) -> dict:
         "para_recall": (len(need & retrieved), len(need)),
         "item_recall": (len(must_items) - len(missed), len(must_items)),
         "missed": missed,
+        # Cost side of the tradeoff: how much text the model has to read.
+        "prompt_chars": sum(len(c["text"]) for c in chunks),
     }
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Retrieval recall@k against the answer key")
     parser.add_argument("--k", type=int, nargs="+", default=[4, 6, 10])
+    parser.add_argument("--strategy", nargs="+", default=list(STRATEGIES), choices=list(STRATEGIES))
     args = parser.parse_args()
 
     gold = json.loads(GOLD_PATH.read_text(encoding="utf-8"))
@@ -74,13 +103,18 @@ def main() -> None:
 
     for case in gold["cases"]:
         print(f"\n=== Case {case['case_id']}  (must items: {len(case['must'])}) ===")
-        print(f"{'k':>4} | {'must items':>10} | {'must paras':>10} | missed items")
-        for k in args.k:
-            r = score(retriever, scenarios[case["case_id"]], case, k)
-            ih, it = r["item_recall"]
-            ph, pt = r["para_recall"]
-            missed = "; ".join(f"{m['doc_id']} {m.get('paras', m.get('pages'))}" for m in r["missed"])
-            print(f"{k:>4} | {ih:>4}/{it:<5} | {ph:>4}/{pt:<5} | {missed or '-'}")
+        print(f"{'strategy':<12} {'k':>3} | {'must items':>10} | {'must paras':>10} | {'prompt chars':>12} | missed items")
+        for name in args.strategy:
+            for k in args.k:
+                chunks = STRATEGIES[name](retriever, scenarios[case["case_id"]], k)
+                r = score(chunks, case)
+                ih, it = r["item_recall"]
+                ph, pt = r["para_recall"]
+                missed = "; ".join(f"{m['doc_id']} {m.get('paras', m.get('pages'))}" for m in r["missed"])
+                print(
+                    f"{name:<12} {k:>3} | {ih:>4}/{it:<5} | {ph:>4}/{pt:<5} | "
+                    f"{r['prompt_chars']:>12,} | {missed or '-'}"
+                )
 
 
 if __name__ == "__main__":
