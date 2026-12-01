@@ -43,5 +43,107 @@
       "\"licensing obligations for SFC regulated entity accepting high risk offshore client\"",
       "\"custody risk and asset segregation requirements for institutional client under SFC rules\""
     ]
+  },
+  "af33ad7a68021a7b": {
+    "version": "v2_typed",
+    "types": "PRODUCT, ONBOARDING, AI_TECH, CROSS_BORDER",
+    "backend": "hkubs_gateway",
+    "model": "DeepSeek-V4-Flash",
+    "scenario": "某香港持牌资管机构计划发行一款以境外短期美债为底层资产的代币化货币基金（RWA），希望通过香港合作分销商向香港专业投资者",
+    "queries": [
+      "tokenized money market fund short-term US treasury bills SFC authorization retail professional investors Hong Kong",
+      "tokenized securities offering document disclosure requirements SFC product complexity classification",
+      "large language model automated customer due diligence summary generation AML compliance Hong Kong",
+      "AI generated product risk disclosure text regulatory approval senior management oversight SFC",
+      "RWA tokenization cross-border capital flow regulation Hong Kong Mainland China overseas investment",
+      "professional investor eligibility verification tokenized fund distribution Hong Kong SFC guidance",
+      "suspicious transaction reporting incomplete due diligence AI system Hong Kong financial compliance",
+      "third-party AI provider model validation data confidentiality HKMA SFC regulatory standards"
+    ]
+  },
+  "9e037a749196c61e": {
+    "version": "v2_free",
+    "types": "",
+    "backend": "hkubs_gateway",
+    "model": "DeepSeek-V4-Flash",
+    "scenario": "某香港持牌资管机构计划发行一款以境外短期美债为底层资产的代币化货币基金（RWA），希望通过香港合作分销商向香港专业投资者",
+    "queries": [
+      "SFC licensed corporation issuing tokenised fund investing in short-term US Treasuries",
+      "Tokenised money market fund classified as SFC authorised collective investment scheme",
+      "Retail investor offering conditions under SFC Code on Unit Trusts and Mutual Funds",
+      "Professional investor definition under Securities and Futures Ordinance Cap 571",
+      "Distribution of tokenised fund through Hong Kong intermediary compliance obligations",
+      "Use of large language model for automated client due diligence compliance with SFC AML/CFT guidelines",
+      "AI-generated product risk disclosure compliance with SFC Code of Conduct for Licensed Corporations",
+      "Tokenised RWA fund offering to retail investors SFC tokenisation circular requirements"
+    ]
+  },
+  "eb845308787fbd15": {
+    "version": "v2_typed",
+    "types": "ONBOARDING, AI_TECH, PRODUCT",
+    "backend": "hkubs_gateway",
+    "model": "DeepSeek-V4-Flash",
+    "scenario": "某香港证监会持牌券商（持牌法团）计划接入外部公有云大模型 API，将客户上传的开户证件、流水与尽调资料直接发给模型自动生",
+    "queries": [
+      "SFC licensing and outsourcing cloud AI for KYC automated decisions",
+      "HKMA SPM module on AI model validation and human oversight for retail client communications",
+      "SFC Code of Conduct automated KYC without manual review client due diligence",
+      "SFC outsourcing guidelines public cloud large language model API regulated activities",
+      "SFC suitability obligations AI-generated risk warnings retail investors no human review",
+      "HKMA enhanced due diligence automated decision making beneficial ownership",
+      "SFC data privacy client disclosure AI third-party provider onboarding documents",
+      "SFC product disclosure risk alerts automated system retail client communication"
+    ]
+  },
+  "baa045d3bada1613": {
+    "version": "v2_free",
+    "types": "",
+    "backend": "hkubs_gateway",
+    "model": "DeepSeek-V4-Flash",
+    "scenario": "某香港证监会持牌券商（持牌法团）计划接入外部公有云大模型 API，将客户上传的开户证件、流水与尽调资料直接发给模型自动生",
+    "queries": [
+      "cloud outsourcing\" SFC \"Guideline on Outsourcing\" client data overseas processing",
+      "use of \"artificial intelligence\" \"automated decision making\" SFC \"Code of Conduct\" paragraph",
+      "retail clients\" \"suitability\" \"risk disclosure\" \"automated\" without \"human review\" SFC",
+      "personal data\" cross-border transfer to \"public cloud\" API \"AML/CFT\" obligations SFC",
+      "electronic record keeping\" \"client due diligence\" \"AI-generated KYC\" HKMA SFC",
+      "outsourcing\" \"material\" \"notification to SFC\" public cloud API for client onboarding",
+      "automated advice\" \"investment recommendations\" \"retail investors\" SFC \"Code of Conduct\" paragraph 5.2",
+      "third-party service provider\" \"cloud\" \"risk assessment\" SFC \"Guideline on Outsourcing"
+    ]
+  },
+  "952192f48be4c343": {
+    "version": "v2_typed",
+    "types": "ONBOARDING, CROSS_BORDER",
+    "backend": "hkubs_gateway",
+    "model": "DeepSeek-V4-Flash",
+    "scenario": "某香港证监会持牌券商拟为一家新客户开立机构证券账户。该客户为在英属维尔京群岛注册的投资控股公司，经两层离岸公司持有，最终",
+    "queries": [
+      "FATF enhanced due diligence beneficial ownership BVI investment holding company",
+      "Politically exposed person family member Hong Kong licensed corporation onboarding",
+      "Third party funding source of funds verification institutional account Hong Kong SFC",
+      "Refusal to provide intermediate company shareholder register suspicious transaction reporting",
+      "Cross border fund transfer from high risk jurisdiction to Hong Kong securities account",
+      "Enhanced due diligence for customer from FATF grey list jurisdiction with PEP connection",
+      "Beneficial ownership chain opacity BVI offshore structure HKMA AML guidelines",
+      "Suspicious transaction report obligation incomplete CDD refusal to disclose ownership"
+    ]
+  },
+  "55275270c31973ae": {
+    "version": "v2_free",
+    "types": "",
+    "backend": "hkubs_gateway",
+    "model": "DeepSeek-V4-Flash",
+    "scenario": "某香港证监会持牌券商拟为一家新客户开立机构证券账户。该客户为在英属维尔京群岛注册的投资控股公司，经两层离岸公司持有，最终",
+    "queries": [
+      "AML/CFT guidelines beneficial ownership identification shell corporate structures layered ownership SFC",
+      "Third-party fund transfers institutional account opening enhanced due diligence requirements HKMA",
+      "FATF high-risk jurisdictions enhanced customer due diligence measures SFC Code of Conduct",
+      "Politically exposed persons foreign PEPs family members risk assessment SFC circular",
+      "Refusal to provide shareholder register intermediate holding companies red flags AML compliance",
+      "Expedited account opening procedures large initial deposit source of funds verification SFC",
+      "BVI investment holding company account opening documentary requirements HKMA supervisory policy manual",
+      "Ultimate beneficial owner jurisdiction FATF grey list enhanced monitoring obligations SFC"
+    ]
   }
 }

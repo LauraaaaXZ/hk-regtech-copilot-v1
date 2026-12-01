@@ -97,6 +97,7 @@ class BilingualBM25Retriever:
         top_k: int = 5,
         regulator_filter: list[str] | None = None,
         split_subqueries: bool = True,
+        regulator_weights: dict[str, float] | None = None,
     ) -> list[dict[str, Any]]:
         """Return top_k chunks for the query.
 
@@ -105,13 +106,13 @@ class BilingualBM25Retriever:
         the scenario is guaranteed a slot first; remaining slots follow the
         full-query ranking.
         """
-        full_ranking = self._rank(query, regulator_filter)
+        full_ranking = self._rank(query, regulator_filter, regulator_weights)
         if not split_subqueries:
             return full_ranking[:top_k]
 
         selected: dict[str, dict[str, Any]] = {}
         for sub in split_into_subqueries(query):
-            sub_ranking = self._rank(sub, regulator_filter)
+            sub_ranking = self._rank(sub, regulator_filter, regulator_weights)
             if sub_ranking and len(selected) < top_k:
                 selected.setdefault(sub_ranking[0]["chunk_id"], sub_ranking[0])
         for chunk in full_ranking:
@@ -133,8 +134,10 @@ class BilingualBM25Retriever:
         self,
         query: str,
         regulator_filter: list[str] | None = None,
+        regulator_weights: dict[str, float] | None = None,
     ) -> list[dict[str, Any]]:
         q_tokens = tokenize(query, expand_synonyms=True)
+        weights = regulator_weights or {}
         n_docs = len(self.chunks)
         scored: list[tuple[float, dict[str, Any]]] = []
 
@@ -157,6 +160,9 @@ class BilingualBM25Retriever:
             # but don't let them outrank the operative paragraphs.
             if chunk.get("section_or_page") == "Footnotes":
                 score *= 0.5
+            # Routing (see routing.py): documents from a regulator that does not
+            # supervise the firm are removed (weight 0) or down-weighted.
+            score *= weights.get(chunk.get("regulator", ""), 1.0)
             if score > 0:
                 enriched = dict(chunk)
                 enriched["score"] = round(score, 4)

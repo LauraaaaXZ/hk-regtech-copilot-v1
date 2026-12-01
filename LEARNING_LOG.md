@@ -127,6 +127,34 @@ Data rule: a reseller's retention terms are unknown, so only public regulatory t
 3. HKMA AML-2's parallel paragraphs compete (regulator filter needed).
 Lesson: a technique with strong published gains can do nothing on our data when it does not target our actual failure. Diagnose per query before adding components.
 
+## 2026-12-02 · Autonomous run: A (query prompt) → B (regulator routing) → C (merge)
+
+Rules agreed with the user: fixed order where steps depend on each other; when two designs diverge strongly, run both; rate every conclusion's confidence. Gateway: 6 calls (2 new prompts × 3 cases), all cached.
+
+**A. Query-generation prompt — v1 (product checklist) vs v2_typed (classify scenario type, then type checklist) vs v2_free (no checklist, control).**
+Neither v2 beat v1 overall. v2_typed made case 4 queries on-topic, which exposed the next bottleneck: HKMA AML-2's parallel text took the slots (wrong-regulator chunks 2 → 10 at k=20). v2_typed also ticked all four types on case 1, so the "classification" did not filter. Confidence: **low** — one generation per prompt, and LLM sampling noise can be as large as the differences.
+Dependency found: A cannot be judged fairly until B removes the duplicate-regulator competition, so B was run on top of all three prompt versions.
+
+**B. Regulator routing (`routing.py`): deterministic keyword rules decide the firm's regulator (证监会/券商/资管 → SFC); other regulator's documents get weight 0 (hard) or 0.3 (soft).**
+Hard and soft gave identical scores on every case and k → choose **soft** (same result, keeps conditional rules such as "if the distributor is a bank" reachable). Wrong-regulator chunks fell to 0 everywhere; v1 case 1 @k=20 3→5/6, case 3 @k=10 6→7/8; nothing got worse. Confidence: **high**.
+
+**C. Merge of per-query rankings — round-robin vs reciprocal rank fusion (RRF, 1/(60+rank) summed over queries).**
+Must-items summed over cases 1+3+4 (20 total):
+
+| | k=6 | k=10 | k=20 |
+|---|---|---|---|
+| v1+soft (round-robin) | 5 | 9 | 13 |
+| **v1+soft+rrf** | **8** | **11** | 13 |
+| typed+soft+rrf | 6 | 8 | 11 |
+| free+soft+rrf | 6 | 6 | 10 |
+
+RRF helps most at small k (case 1 @6: 1→4/6) and cost case 3 @10 one item (7→6/8). Confidence: **medium**. Current best: v1 prompt + soft routing + RRF.
+
+**Budget under the gateway's 32k-character cap:** system prompt 1.1k + template 0.1k; k=10 ≈ 15-17k chars of evidence fits; k=20 (27-35k) does not reliably fit.
+
+**Coarse-pool recall for a future rerank stage (v1+soft+rrf):** k=30 → case 1 6/6, case 3 8/8, case 4 1/6; k=50 → case 4 3/6. Cases 1/3: a reranker choosing ~10 of the top 30 could reach full recall within budget. Case 4: the coarse pool itself misses items.
+Why case 4 misses: per-query diagnosis shows most must-paragraphs at ranks 5-15 inside the right section (many similar AML paragraphs), and para 4.17.1 ("unable to complete CDD") never appears within the top 40 for any query: the queries say "refusal to provide share register", which shares no keywords with "failure to complete CDD measures". This is a meaning gap keyword search cannot bridge → needs either dense (semantic) retrieval or an LLM choosing sections from headings (the guideline's heading "4.17 Failure to satisfactorily complete CDD measures" is easy for an LLM to match).
+
 ## 2026-12-02 · Case 4: pure AML/KYC
 
 **Scenario:** SFC-licensed broker onboarding a BVI holding company (two offshore layers), beneficial owner in a FATF increased-monitoring jurisdiction whose *brother* is a deputy minister, first HK$20m from a third-party company account, refuses intermediate share registers.

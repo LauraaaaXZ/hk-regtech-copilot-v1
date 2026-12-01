@@ -20,6 +20,7 @@ sys.path.insert(0, str(SRC_DIR))
 from perspectives import interleave, perspective_queries, single_call_queries  # noqa: E402
 from query_rewrite import generate_queries, multi_query_search  # noqa: E402
 from retriever import BilingualBM25Retriever, expand_to_documents  # noqa: E402
+from routing import detect_firm_regulator, regulator_weights  # noqa: E402
 
 GOLD_PATH = BASE_DIR / "data" / "eval" / "gold_answers.json"
 CASES_PATH = BASE_DIR / "data" / "test_cases.json"
@@ -99,7 +100,38 @@ def strat_single15_expand(retriever, scenario: str, k: int) -> list[dict]:
     return expand_to_documents(strat_single15(retriever, scenario, k), retriever.chunks)
 
 
+def strat_rw_typed(retriever, scenario: str, k: int) -> list[dict]:
+    return multi_query_search(retriever, generate_queries(scenario, version="v2_typed"), k)
+
+
+def strat_rw_free(retriever, scenario: str, k: int) -> list[dict]:
+    return multi_query_search(retriever, generate_queries(scenario, version="v2_free"), k)
+
+
+def make_routed(version: str, mode: str, merge: str = "round_robin"):
+    """B: rewrite prompt `version` + regulator routing `mode` (hard / soft); C: `merge`."""
+
+    def strat(retriever, scenario: str, k: int) -> list[dict]:
+        weights = regulator_weights(detect_firm_regulator(scenario), mode)
+        queries = generate_queries(scenario, version=version)
+        return multi_query_search(retriever, queries, k, weights, merge=merge)
+
+    return strat
+
+
+_VERSIONS = (("v1", "v1"), ("typed", "v2_typed"), ("free", "v2_free"))
+ROUTED = {
+    f"{short}+{mode}": make_routed(version, mode)
+    for short, version in _VERSIONS
+    for mode in ("hard", "soft")
+}
+ROUTED.update({f"{short}+soft+rrf": make_routed(version, "soft", "rrf") for short, version in _VERSIONS})
+
+
 STRATEGIES = {
+    **ROUTED,
+    "rw_typed": strat_rw_typed,  # A1: classify scenario type, then type checklist
+    "rw_free": strat_rw_free,  # A2: no checklist (control)
     "persp": strat_perspectives,  # multi-perspective (5 calls)
     "persp+expand": strat_perspectives_expand,
     "single15": strat_single15,  # control: 1 call, same query count
