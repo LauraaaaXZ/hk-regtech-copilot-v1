@@ -19,6 +19,8 @@ BILINGUAL_SYNONYMS: dict[str, list[str]] = {
     "零售": ["retail", "investor", "protection", "complex"],
     "专业投资者": ["professional", "investor", "pi"],
     "大模型": ["genai", "generative", "llm", "hallucination", "explainability"],
+    "语言模型": ["genai", "generative", "llm", "hallucination", "explainability"],
+    "生成式": ["genai", "generative", "llm"],
     "人工智能": ["genai", "generative", "llm", "ai", "governance"],
     "尽调": ["due", "diligence", "kyc", "aml", "customer"],
     "托管": ["custody", "private", "key", "ownership"],
@@ -88,6 +90,43 @@ class BilingualBM25Retriever:
         query: str,
         top_k: int = 5,
         regulator_filter: list[str] | None = None,
+        split_subqueries: bool = True,
+    ) -> list[dict[str, Any]]:
+        """Return top_k chunks for the query.
+
+        Multi-topic scenarios (e.g. tokenisation + GenAI) let one topic dominate a
+        single BM25 ranking. With split_subqueries, the best chunk for each clause of
+        the scenario is guaranteed a slot first; remaining slots follow the
+        full-query ranking.
+        """
+        full_ranking = self._rank(query, regulator_filter)
+        if not split_subqueries:
+            return full_ranking[:top_k]
+
+        selected: dict[str, dict[str, Any]] = {}
+        for sub in split_into_subqueries(query):
+            sub_ranking = self._rank(sub, regulator_filter)
+            if sub_ranking and len(selected) < top_k:
+                selected.setdefault(sub_ranking[0]["chunk_id"], sub_ranking[0])
+        for chunk in full_ranking:
+            if len(selected) >= top_k:
+                break
+            selected.setdefault(chunk["chunk_id"], chunk)
+
+        # Report full-query scores so the displayed ranking stays comparable.
+        full_scores = {c["chunk_id"]: c["score"] for c in full_ranking}
+        results = []
+        for cid, chunk in selected.items():
+            item = dict(chunk)
+            item["score"] = full_scores.get(cid, 0.0)
+            results.append(item)
+        results.sort(key=lambda c: c["score"], reverse=True)
+        return results
+
+    def _rank(
+        self,
+        query: str,
+        regulator_filter: list[str] | None = None,
     ) -> list[dict[str, Any]]:
         q_tokens = tokenize(query, expand_synonyms=True)
         n_docs = len(self.chunks)
@@ -114,7 +153,21 @@ class BilingualBM25Retriever:
                 scored.append((score, enriched))
 
         scored.sort(key=lambda x: x[0], reverse=True)
-        return [item for _, item in scored[:top_k]]
+        return [item for _, item in scored]
+
+
+# Generic request phrases ("请帮我做初步合规风险筛查") carry no topic and only add noise.
+_GENERIC_REQUEST = re.compile(r"^(请|please)|筛查|screening", re.IGNORECASE)
+
+
+def split_into_subqueries(query: str, min_chars: int = 6) -> list[str]:
+    """Split a scenario into clause-level sub-queries on CN/EN punctuation."""
+    parts = re.split(r"[。；;！!？?\n，,]", query)
+    return [
+        p.strip()
+        for p in parts
+        if len(p.strip()) >= min_chars and not _GENERIC_REQUEST.search(p.strip())
+    ]
 
 
 def format_chunks_for_prompt(chunks: list[dict[str, Any]]) -> str:
