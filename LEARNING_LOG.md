@@ -209,6 +209,13 @@ Lessons: (1) an add-on candidate source must not displace the main one — H1's 
 Wired as `--retrieval routed_sections_rerank` (4 gateway calls per new report: rewrite, sections, rerank, write). Not default yet.
 Bug found and fixed: section-added chunks carry no BM25 `score`; dry-run report, CLI and UI now tolerate that.
 
+## 2026-12-02 · Case 3 answer key v2; section routing becomes the default
+
+**Case 3 key v2 (agreed with user):** the SFC AML Guideline is now in the KB, so "KYC rules not covered" was removed from expected gaps. New must-item: AML Guideline 4.15.1-4.15.2 — CDD can be outsourced only under the firm's own procedures and the firm's control, and the firm keeps ultimate responsibility; fully automated KYC conclusions by an external model with no human review breaks that. New nice-items: 4.2.1 (reliable, independent verification sources), 3.2 (AML systems approved by senior management), 8.3 (CDD record keeping).
+Re-scored (must-items, k=10, cases 1+3+4 = 21): baseline 2, routed 11, routed_rerank 13, **routed_sections_rerank 18**. No strategy retrieves 4.15 for case 3 yet (the section router picked 4.1/4.5/4.17 for it, not 4.15).
+
+**Default retrieval is now `routed_sections_rerank`** (user decision): KYC/AML scenarios — the demo's focus — improve most (case 4 1/6 → 5/6) and no case got worse. Cost: up to 4 gateway calls per new report (rewrite, sections, rerank, write); headings-less documents yield noisy section picks that the reranker must filter.
+
 ## 2026-12-02 · Case 4: pure AML/KYC
 
 **Scenario:** SFC-licensed broker onboarding a BVI holding company (two offshore layers), beneficial owner in a FATF increased-monitoring jurisdiction whose *brother* is a deputy minister, first HK$20m from a third-party company account, refuses intermediate share registers.

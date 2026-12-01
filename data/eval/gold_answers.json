@@ -17,37 +17,59 @@
       "must": [
         {
           "doc_id": "SFC-23EC52",
-          "paras": [24, 25, 26],
+          "paras": [
+            24,
+            25,
+            26
+          ],
           "question": "1/2 What is the product; does tokenisation itself block retail?",
           "why": "See-through: complexity follows the underlying asset; the mandatory PI-only restriction no longer applies to tokenised securities. Answers the business's explicit PI + retail question."
         },
         {
           "doc_id": "SFC-23EC52",
-          "paras": [27],
+          "paras": [
+            27
+          ],
           "question": "2 Can it be sold to retail if the fund is NOT SFC-authorised?",
           "why": "Public offering regimes (C(WUMP)O prospectus regime, SFO Part IV) apply to offering tokenised securities to the Hong Kong public. Key rule in the unauthorised branch."
         },
         {
           "doc_id": "SFC-26EC22",
-          "paras": [1, 5, 8],
+          "paras": [
+            1,
+            5,
+            8
+          ],
           "question": "2 Can it be sold to retail if the fund IS SFC-authorised?",
           "why": "Circular covers SFC-authorised products offered to the public; primary dealing allowed only if the underlying meets all authorisation requirements plus extra safeguards."
         },
         {
           "doc_id": "SFC-26EC22",
-          "paras": [20, 21],
+          "paras": [
+            20,
+            21
+          ],
           "question": "2 What must happen before launch?",
           "why": "Prior consultation with the SFC is required; material changes may need prior approval."
         },
         {
           "doc_id": "SFC-26EC22",
-          "paras": [10, 11, 12, 13, 14],
+          "paras": [
+            10,
+            11,
+            12,
+            13,
+            14
+          ],
           "question": "3 Technology and operational risk",
           "why": "Product provider stays responsible despite outsourcing; ownership records; cyber/BCP; no public-permissionless chain without extra controls; must demonstrate soundness to the SFC."
         },
         {
           "doc_id": "SFC-26EC22",
-          "paras": [17, 18],
+          "paras": [
+            17,
+            18
+          ],
           "question": "4 Disclosure and who may distribute",
           "why": "Offering documents must disclose settlement finality, ownership representation and tokenisation risks; distributors must be regulated intermediaries."
         }
@@ -55,30 +77,47 @@
       "nice": [
         {
           "doc_id": "SFC-23EC52",
-          "paras": [10, 13],
+          "paras": [
+            10,
+            13
+          ],
           "why": "Public-permissionless risk and issuer responsibility; already covered by 26EC22 paras 10-13."
         },
         {
           "doc_id": "SFC-23EC52",
-          "paras": [17, 18, 19, 20],
+          "paras": [
+            17,
+            18,
+            19,
+            20
+          ],
           "why": "Due diligence on issuer/vendors and client disclosure; overlaps 26EC22 paras 17-18."
         },
         {
           "doc_id": "SFC-26EC22",
-          "paras": [15, 16, 19],
+          "paras": [
+            15,
+            16,
+            19
+          ],
           "why": "Third-party audit, legal opinion and staff competence on SFC request; supporting detail."
         }
       ],
       "conditional": [
         {
           "doc_id": "HKMA-TOKDIST-2024",
-          "pages": [2, 3],
+          "pages": [
+            2,
+            3
+          ],
           "condition": "The Hong Kong distribution partner is a bank (authorized institution).",
           "why": "HKMA standards for AIs selling tokenised products."
         },
         {
           "doc_id": "HKMA-GENAI-2024",
-          "pages": [3],
+          "pages": [
+            3
+          ],
           "condition": "A bank uses GenAI in customer-facing work for this product.",
           "why": "HKMA GenAI principles bind authorized institutions, not SFC-licensed asset managers."
         }
@@ -92,7 +131,7 @@
     },
     {
       "case_id": 3,
-      "status": "draft v1 (2026-12-02), reviewed in discussion",
+      "status": "v2 reviewed with user (2026-12-02): AML Guideline added to KB -> outsourced CDD control is a must; KYC-rules gap removed",
       "assumptions": [
         "Firm is an SFC-licensed corporation (scenario rewritten from the generic '持牌机构' on 2026-12-02 to target non-bank financial institutions).",
         "Judged HIGH-RISK under 24EC55 paras 8-9: automated KYC conclusions and AI-sent investment-product risk warnings to retail clients can directly misinform investors, although para 8 only lists investment advice/research explicitly. This makes paras 18 and 30 must-items."
@@ -100,73 +139,134 @@
       "must": [
         {
           "doc_id": "SFC-24EC55",
-          "paras": [6],
+          "paras": [
+            6
+          ],
           "question": "0 Does the circular apply when the model is an external public-cloud API?",
           "why": "Applies to AI LMs used in regulated activities regardless of whether provided in-house, by a group company, a Third Party Provider or open source."
         },
         {
           "doc_id": "SFC-24EC55",
-          "paras": [7, 8, 9],
+          "paras": [
+            7,
+            8,
+            9
+          ],
           "question": "1 Is this a high-risk use case?",
           "why": "Risk-based approach; SFC's high-risk examples; senior management must identify high-risk use cases by potential adverse client impact. The classification decides whether human review is mandatory."
         },
         {
           "doc_id": "SFC-24EC55",
-          "paras": [16, 18],
+          "paras": [
+            16,
+            18
+          ],
           "question": "2 No human review",
           "why": "LC stays accountable for output whatever mitigation it adopts; high-risk use cases need a human in the loop to check factual accuracy before output reaches the user, plus robustness testing and repeated disclosure."
         },
         {
           "doc_id": "SFC-24EC55",
-          "paras": [22, 23, 24, 25],
+          "paras": [
+            22,
+            23,
+            24,
+            25
+          ],
           "question": "3 Sending ID documents and statements to an external model",
           "why": "Encrypt non-public data in transit/at rest; have due regard to the PCPD AI Model Framework; control personal data being fed into the model; keep confidential client info protected across the lifecycle."
         },
         {
           "doc_id": "SFC-24EC55",
-          "paras": [26],
+          "paras": [
+            26
+          ],
           "question": "4 Reliance on an external AI provider",
           "why": "Due diligence and ongoing monitoring of the Third Party Provider, incl. impact of its privacy-law breaches on the LC."
         },
         {
           "doc_id": "SFC-24EC55",
-          "paras": [13, 15],
+          "paras": [
+            13,
+            15
+          ],
           "question": "5 Validation before go-live",
           "why": "Validation before use, end-to-end testing, ongoing monitoring; off-the-shelf models still need Model Management. Critical when nothing is reviewed by a human."
         },
         {
           "doc_id": "SFC-24EC55",
-          "paras": [17],
+          "paras": [
+            17
+          ],
           "question": "6 AI emails sent directly to retail clients",
           "why": "Prominent disclosure that the client is interacting with AI and output may be inaccurate."
         },
         {
           "doc_id": "SFC-24EC55",
-          "paras": [30],
+          "paras": [
+            30
+          ],
           "question": "7 Must the SFC be told?",
           "why": "High-risk adoption is a significant change in business requiring notification under the Information Rules; early discussion with the SFC encouraged."
+        },
+        {
+          "doc_id": "SFC-AML-2023",
+          "paras": [
+            "4.15.1",
+            "4.15.2"
+          ],
+          "question": "8 Can KYC be handed to an external AI model?",
+          "why": "Ultimate responsibility for CDD stays with the firm; outsourced CDD must follow the firm's own procedures and stay under the firm's control of effective implementation. Fully automated KYC conclusions by an external model with no human review breaks 'under the firm's control'."
         }
       ],
       "nice": [
         {
           "doc_id": "SFC-24EC55",
-          "paras": [10, 11],
+          "paras": [
+            10,
+            11
+          ],
           "why": "Compliance function must assess whether deployment undermines compliance; model must be fit for purpose."
         },
         {
           "doc_id": "SFC-24EC55",
-          "paras": [19],
+          "paras": [
+            19
+          ],
           "why": "Keep testing high-risk use cases even with a human in the loop."
         },
         {
           "doc_id": "SFC-24EC55",
-          "paras": [27, 28, 29],
+          "paras": [
+            27,
+            28,
+            29
+          ],
           "why": "Cyber responsibility split, supply-chain risk, contingency plans for provider outages."
         },
         {
           "doc_id": "SFC-24EC55-APX",
-          "pages": [1, 2, 3, 4],
+          "pages": [
+            1,
+            2,
+            3,
+            4
+          ],
           "why": "Non-exhaustive risk factor list (hallucination, bias, data leakage, attacks)."
+        },
+        {
+          "doc_id": "SFC-AML-2023",
+          "paras": [
+            "4.2.1"
+          ],
+          "why": "Identity must be verified against reliable, independent sources, including when an AI reads the documents."
+        },
+        {
+          "doc_id": "SFC-AML-2023",
+          "paras": [
+            "3.2",
+            "8.3"
+          ],
+          "why": "AML/CFT systems approved by senior management; CDD documents and records must be kept."
         }
       ],
       "conditional": [],
@@ -181,10 +281,6 @@
         }
       ],
       "expected_gaps": [
-        {
-          "topic": "KYC / customer due diligence rules (AMLO, SFC AML/CFT Guideline)",
-          "why": "The scenario automates KYC conclusions, but no AML/CDD rule is in the knowledge base."
-        },
         {
           "topic": "PCPD 'Artificial Intelligence: Model Personal Data Protection Framework' itself",
           "why": "Referenced by 24EC55 para 23 but not yet in the knowledge base (to be downloaded)."
@@ -202,37 +298,56 @@
       "must": [
         {
           "doc_id": "SFC-AML-2023",
-          "paras": ["4.3.1", "4.3.9", "4.3.13", "4.3.14"],
+          "paras": [
+            "4.3.1",
+            "4.3.9",
+            "4.3.13",
+            "4.3.14"
+          ],
           "question": "1 Who ultimately owns/controls the client through two offshore layers?",
           "why": "Must identify beneficial owners (>25% ownership or control), follow the chain through intermediate layers, and be satisfied there is a legitimate reason for a complex structure."
         },
         {
           "doc_id": "SFC-AML-2023",
-          "paras": ["4.17.1"],
+          "paras": [
+            "4.17.1"
+          ],
           "question": "2 The client refuses the intermediate shareholder registers",
           "why": "If CDD cannot be completed the firm must not open the account, and should assess whether the failure gives grounds for suspicion and an STR to the JFIU."
         },
         {
           "doc_id": "SFC-AML-2023",
-          "paras": ["4.13.1"],
+          "paras": [
+            "4.13.1"
+          ],
           "question": "3 Beneficial owner resides in a FATF increased-monitoring jurisdiction",
           "why": "Extra care for persons from jurisdictions with strategic AML/CFT deficiencies; section 15 Schedule 2 special requirements may apply."
         },
         {
           "doc_id": "SFC-AML-2023",
-          "paras": ["4.9.1", "4.9.2"],
+          "paras": [
+            "4.9.1",
+            "4.9.2"
+          ],
           "question": "4 High-risk situation -> enhanced due diligence",
           "why": "Section 15 Schedule 2: senior management approval and additional measures in high-risk situations."
         },
         {
           "doc_id": "SFC-AML-2023",
-          "paras": ["4.11.7", "4.11.8"],
+          "paras": [
+            "4.11.7",
+            "4.11.8"
+          ],
           "question": "5 Is the beneficial owner a PEP?",
           "why": "Definition of non-Hong Kong PEP and its family members (siblings excluded) and of close associates. Decides whether PEP measures are mandatory."
         },
         {
           "doc_id": "SFC-AML-2023",
-          "paras": ["11.1", "11.3", "11.5"],
+          "paras": [
+            "11.1",
+            "11.3",
+            "11.5"
+          ],
           "question": "6 First HK$20m comes from a third-party company account",
           "why": "Third-party deposits only in exceptional and legitimate circumstances in line with the client profile, after due diligence on the reason and the payor."
         }
@@ -240,39 +355,60 @@
       "nice": [
         {
           "doc_id": "SFC-AML-2023",
-          "paras": ["11.8", "11.9"],
+          "paras": [
+            "11.8",
+            "11.9"
+          ],
           "why": "Extra caution when the client-payor relationship is hard to verify; due diligence before settling transactions with the deposit."
         },
         {
           "doc_id": "SFC-AML-2023",
-          "paras": ["4.14.1"],
+          "paras": [
+            "4.14.1"
+          ],
           "why": "Only for FATF call-for-action jurisdictions; contrasts with 4.13 for grey-list jurisdictions."
         },
         {
           "doc_id": "SFC-AML-2023",
-          "paras": ["7.1", "7.5"],
+          "paras": [
+            "7.1",
+            "7.5"
+          ],
           "why": "Statutory STR obligation once knowledge or suspicion is formed."
         },
         {
           "doc_id": "SFC-AML-2023",
-          "paras": ["2.13", "2.14", "2.16"],
+          "paras": [
+            "2.13",
+            "2.14",
+            "2.16"
+          ],
           "why": "Customer risk assessment and risk rating."
         },
         {
           "doc_id": "SFC-AML-2023",
-          "pages": [193],
+          "pages": [
+            193
+          ],
           "why": "Appendix A customer-risk indicators: unusually or excessively complex ownership; customer's family member or close associate is a PEP."
         },
         {
           "doc_id": "SFC-AML-2023",
-          "pages": [197, 198],
+          "pages": [
+            197,
+            198
+          ],
           "why": "Appendix B suspicious indicators: extensive offshore structures, unclear source of funds, refusing requested information without reasonable explanation. No explicit 'pressure to open quickly' indicator exists."
         }
       ],
       "conditional": [
         {
           "doc_id": "SFC-AML-2023",
-          "paras": ["4.11.12", "4.11.13", "4.11.14"],
+          "paras": [
+            "4.11.12",
+            "4.11.13",
+            "4.11.14"
+          ],
           "condition": "The beneficial owner is assessed to be a close associate of the deputy minister (e.g. close business relations).",
           "why": "PEP measures: senior management approval, source of wealth and source of funds, enhanced ongoing monitoring."
         }

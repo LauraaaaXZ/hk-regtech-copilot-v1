@@ -149,21 +149,24 @@ def retrieve(
     scenario: str,
     top_k: int,
     regulator_filter: list[str] | None = None,
-    strategy: str = "routed_rerank",
+    strategy: str = "routed_sections_rerank",
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Pick the evidence chunks for a scenario. Returns (chunks, retrieval_info).
 
-    "routed_rerank" (default, best on the eval set, see LEARNING_LOG 2026-12-02):
+    "routed_sections_rerank" (default, best on the eval set, see LEARNING_LOG 2026-12-02):
       1. deterministic rules decide the firm's regulator; the other regulator's
          documents are down-weighted x0.3 (routing.py);
       2. the gateway LLM rewrites the scenario into English compliance queries
          (cached per scenario);
-      3. per-query BM25 rankings are fused with reciprocal rank fusion -> top 30;
-      4. the gateway LLM reranks those 30 and top_k are kept (rerank.py).
-    "routed": steps 1-3 only, keeping top_k (one gateway call fewer).
+      3. per-query BM25 rankings are fused with reciprocal rank fusion -> top 24;
+      4. the gateway LLM picks guideline sections from their headings and the top-2
+         chunks of each picked section are added to the pool (section_route.py);
+      5. the gateway LLM reranks the pool and top_k are kept (rerank.py).
+    "routed_rerank": steps 1-3 (top 30) and 5, without section routing.
+    "routed": steps 1-3 only, keeping top_k.
     If step 2 fails (no network / key / quota), fall back to single-query BM25 with
-    the same routing; if step 4 fails, keep the coarse order. Either way the reason is
-    recorded in retrieval_info instead of failing the run.
+    the same routing; if step 4 fails, skip it; if step 5 fails, keep the coarse
+    order. Each reason is recorded in retrieval_info instead of failing the run.
     "baseline": the original single-query BM25 (kept for comparison).
     """
     firm = detect_firm_regulator(scenario)
@@ -303,7 +306,7 @@ def analyze_scenario(
     mode: str = "dry_run",
     model: str = "",
     regulator_filter: list[str] | None = None,
-    retrieval: str = "routed_rerank",
+    retrieval: str = "routed_sections_rerank",
 ) -> dict[str, Any]:
     retriever = BilingualBM25Retriever.from_disk()
     chunks, info = retrieve(retriever, scenario, top_k, regulator_filter, strategy=retrieval)

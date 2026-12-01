@@ -42,6 +42,7 @@
 ---
 
 ## 4. 变更日志（Log）
+- `2026-12-02`：默认检索改为 `routed_sections_rerank`（在精排前，LLM 按指引小节标题挑选相关小节并补入候选；每份新报告约 4 次 gateway 调用）。case 3 标准答案 v2：新增反洗钱指引 4.15.1–4.15.2（外包尽调须在机构控制下）为必须项。评估（k=10，三个 case 合计必须项）：原单条 BM25 2/21 → routed 11/21 → rerank 13/21 → 默认 18/21。
 - `2026-12-02`：报告流程默认检索改为 `routed_rerank`（粗筛 top-30 后 LLM 精排；`routed` 为不含精排的版本）；此前为 `routed`（规则判定机构监管者并对另一监管者文件降分 ×0.3 → gateway LLM 生成英文检索问题 → RRF 融合），top_k 6→10；gateway 失败自动退回 BM25 并在报告中注明；hkubs_gateway 模式下 prompt 限制在 30,000 字符内（gateway 上限 32,000）。`--retrieval baseline` 可切回旧检索。评估：三个 case 合计 must 命中 2/20（原单条 BM25）→ 11/20（k=10）。
 - `2026-12-02`：新增 SFC 反洗钱指引、操守准则、HKMA AML-2、SFC 24EC55；新增 case 4（纯 AML/KYC）；评估脚本 `src/eval_retrieval.py` 与标准答案 `data/eval/gold_answers.json`；设计决策记录见 `LEARNING_LOG.md`。
 - `2026-12-01`：换入 SFC/HKMA 官方原文（含 HKMA 2026-10 AI 监管指引）；检索改为按子句保底召回 + 补充 SFC 术语同义词（零售→public）+ 脚注降权；默认 top_k 4→6。
