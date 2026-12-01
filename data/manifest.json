@@ -72,6 +72,36 @@
     "status": "official_pdf"
   },
   {
+    "doc_id": "SFC-AML-2023",
+    "regulator": "SFC",
+    "doc_name": "Guideline on Anti-Money Laundering and Counter-Financing of Terrorism (For Licensed Corporations and SFC-licensed Virtual Asset Service Providers)",
+    "effective_date": "2023-06-01",
+    "source_url": "https://www.sfc.hk/-/media/EN/assets/components/codes/files-current/web/guidelines/guideline-on-anti-money-laundering-and-counter-financing-of-terrorism-for-licensed-corporations/AML-Guideline-for-LCs-and-SFC-licensed-VASPs_Eng_1-Jun-2023.pdf",
+    "filename": "sfc_aml_guideline_2023.pdf",
+    "status": "official_pdf",
+    "chunking": "guideline_paras"
+  },
+  {
+    "doc_id": "SFC-COC-2026",
+    "regulator": "SFC",
+    "doc_name": "Code of Conduct for Persons Licensed by or Registered with the Securities and Futures Commission",
+    "effective_date": "2026-01-02",
+    "source_url": "https://www.sfc.hk/web/EN/assets/components/codes/files-current/web/codes/code-of-conduct-for-persons-licensed-by-or-registered-with-the-securities-and-futures-commission/code-of-conduct-for-persons-licensed-by-or-registered-with-the-securities-and-futures-commission.pdf",
+    "filename": "sfc_code_of_conduct_2026.pdf",
+    "status": "official_pdf",
+    "chunking": "guideline_paras"
+  },
+  {
+    "doc_id": "HKMA-AML2-2023",
+    "regulator": "HKMA",
+    "doc_name": "Guideline on Anti-Money Laundering and Counter-Financing of Terrorism (For Authorized Institutions)",
+    "effective_date": "2023-05-25",
+    "source_url": "https://brdr.hkma.gov.hk/eng/doc-ldg/docId/20230525-4-EN",
+    "filename": "hkma_aml2_2023.pdf",
+    "status": "official_pdf",
+    "chunking": "guideline_paras"
+  },
+  {
     "doc_id": "CROSSBORDER-03",
     "regulator": "Cross-Border / Public",
     "doc_name": "Mainland-HK Cross-Border Investment Channels Public Overview (Starter Summary)",

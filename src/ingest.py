@@ -182,6 +182,184 @@ def chunk_pdf(pdf_path: Path, meta: dict[str, Any], max_chars: int = 1600) -> li
     return chunks
 
 
+# --- Long guidelines (SFC AML/CFT Guideline, Code of Conduct, HKMA AML-2) -----------
+# These number paragraphs hierarchically ("4.10.3") instead of "1. 2. 3.".
+_PARA_MARK = re.compile(r"(?m)^[ \t]*(\d{1,2}(?:\.\d{1,2}){1,3})\.?[ \t]*(?:\n|[ \t]+(?=[A-Z(]))")
+# Running headers/footers: bare page numbers ("58", "13d", "- 29 -") and dates ("July 2012").
+_HEADER_LINE = re.compile(
+    r"(?m)^[ \t]*(?:[-–]?[ \t]*\d{1,3}[a-z]{0,2}[ \t]*[-–]?|"
+    r"(?:January|February|March|April|May|June|July|August|September|October|November|December)[ \t]+\d{4})[ \t]*$"
+)
+
+
+def _para_key(pid: str) -> tuple[int, ...]:
+    return tuple(int(x) for x in pid.split("."))
+
+
+def _longest_increasing(marks: list[tuple[str, int, int]]) -> list[tuple[str, int, int]]:
+    """Longest increasing subsequence of paragraph IDs (O(n^2), n ~ a few hundred).
+
+    Greedy "keep if larger than the last one" breaks on a single stray cross-reference
+    like "12.3" at a line start: every real paragraph after it would be smaller and
+    dropped. LIS keeps the longest consistent run instead.
+    """
+    n = len(marks)
+    best = [1] * n
+    prev = [-1] * n
+    for i in range(n):
+        for j in range(i):
+            if _para_key(marks[j][0]) < _para_key(marks[i][0]) and best[j] + 1 > best[i]:
+                best[i], prev[i] = best[j] + 1, j
+    i = max(range(n), key=best.__getitem__) if n else -1
+    out = []
+    while i != -1:
+        out.append(marks[i])
+        i = prev[i]
+    return out[::-1]
+
+
+def chunk_guideline_pdf(
+    pdf_path: Path, meta: dict[str, Any], max_chars: int = 1600
+) -> list[dict[str, Any]]:
+    """Chunk a long guideline by its own hierarchical paragraph numbers.
+
+    1. Clean each page (drop running headers/page numbers); skip table-of-contents
+       pages (many paragraph marks with very little text between them).
+    2. Find paragraph marks at line starts; keep the longest increasing run (LIS).
+    3. Group consecutive paragraphs of the same section (e.g. 4.10.x) up to max_chars,
+       so chunk IDs like "#para4.10.2-4.10.3" map back to official paragraph numbers.
+    4. Pages after the last numbered paragraph (appendices, schedules that restart
+       numbering) fall back to page-level chunks, so nothing is silently lost.
+    """
+    import pymupdf  # type: ignore
+
+    doc = pymupdf.open(pdf_path)
+    pages: list[str] = []
+    for page in doc:
+        raw_text = page.get_text("text")
+        # Table-of-contents pages: every entry carries its own page-number line, so
+        # bare-number lines make up 20-30% of lines (body pages: ~2%, the footer).
+        lines = [ln for ln in raw_text.splitlines() if ln.strip()]
+        bare = sum(bool(re.fullmatch(r"\s*\d{1,3}[a-z]{0,2}\s*", ln)) for ln in lines)
+        is_toc = bare / max(len(lines), 1) > 0.15
+        pages.append("" if is_toc else _HEADER_LINE.sub("", raw_text))
+    doc.close()
+
+    # Concatenate pages, remembering where each page starts.
+    full, starts = "", []
+    for t in pages:
+        starts.append(len(full))
+        full += t + "\n"
+
+    def page_of(pos: int) -> int:
+        return max(i for i, s in enumerate(starts) if s <= pos) + 1
+
+    raw = [(m.group(1), m.start(), m.end()) for m in _PARA_MARK.finditer(full)]
+    marks = _longest_increasing(raw)
+    if not marks:
+        return chunk_pdf(pdf_path, meta)
+
+    base = {
+        "doc_id": meta["doc_id"],
+        "regulator": meta["regulator"],
+        "doc_name": meta["doc_name"],
+        "effective_date": meta.get("effective_date", ""),
+        "source_url": meta.get("source_url", ""),
+        "status": meta.get("status", "official_pdf"),
+    }
+    paras = []  # (pid, page, text)
+    for i, (pid, start, end) in enumerate(marks):
+        stop = marks[i + 1][1] if i + 1 < len(marks) else len(full)
+        body = re.sub(r"\s+", " ", full[end:stop]).strip()
+        paras.append((pid, page_of(start), body))
+
+    # The last paragraph runs to the end of the text; cut it at the next page break
+    # if it is far longer than a normal paragraph (appendix pages follow).
+    tail_start = None
+    last_pid, last_page, last_body = paras[-1]
+    if len(last_body) > 3 * max_chars:
+        tail_start = last_page  # pages after this become page chunks
+        stop = starts[last_page] if last_page < len(starts) else len(full)
+        paras[-1] = (last_pid, last_page, re.sub(r"\s+", " ", full[marks[-1][2]:stop]).strip())
+
+    # Split single paragraphs far over the limit (tables, long lists) into parts that
+    # keep the official paragraph ID, e.g. "5.6" -> "5.6" part 1, part 2.
+    split: list[tuple[str, int, str]] = []
+    for pid, page, body in paras:
+        if len(body) <= 2 * max_chars:
+            split.append((pid, page, body))
+            continue
+        words, buf = body.split(" "), ""
+        for w in words:
+            if len(buf) + len(w) > max_chars and buf:
+                split.append((pid, page, buf.strip()))
+                buf = ""
+            buf += w + " "
+        if buf.strip():
+            split.append((pid, page, buf.strip()))
+    paras = split
+    ids = [p[0] for p in paras]
+
+    chunks: list[dict[str, Any]] = []
+    group: list[tuple[str, int, str]] = []
+    part_no: dict[str, int] = {}
+
+    def chapter(pid: str) -> str:
+        return pid.split(".")[0]
+
+    def is_heading(i: int) -> bool:
+        # "4.10" followed by "4.10.1": a sub-section heading, start a new chunk there.
+        return i + 1 < len(ids) and ids[i + 1].startswith(ids[i] + ".")
+
+    def flush() -> None:
+        first, last = group[0][0], group[-1][0]
+        span = first if first == last else f"{first}-{last}"
+        chunk_id = f"{meta['doc_id']}#para{span}"
+        label = f"Para {span}"
+        if first == last and ids.count(first) > 1:  # one part of a split paragraph
+            part_no[first] = part_no.get(first, 0) + 1
+            chunk_id += f"_part{part_no[first]}"
+            label += f" (part {part_no[first]})"
+        chunks.append(
+            {
+                **base,
+                "chunk_id": chunk_id,
+                "section_or_page": f"{label} (p.{group[0][1]})",
+                "text": "\n".join(f"{pid} {body}" for pid, _, body in group),
+            }
+        )
+
+    for i, p in enumerate(paras):
+        size = sum(len(b) for _, _, b in group)
+        if group and (
+            chapter(p[0]) != chapter(group[0][0])
+            or is_heading(i)
+            or ids.count(p[0]) > 1  # split parts stay one per chunk
+            or ids.count(group[-1][0]) > 1
+            or size + len(p[2]) > max_chars
+        ):
+            flush()
+            group = []
+        group.append(p)
+    if group:
+        flush()
+
+    # Fallback for appendix / schedule pages after the numbered body.
+    if tail_start is not None:
+        for pno in range(tail_start + 1, len(pages) + 1):
+            body = re.sub(r"\s+", " ", pages[pno - 1]).strip()
+            if len(body) > 80:
+                chunks.append(
+                    {
+                        **base,
+                        "chunk_id": f"{meta['doc_id']}#P{pno}-C1",
+                        "section_or_page": f"Page {pno}",
+                        "text": body,
+                    }
+                )
+    return chunks
+
+
 def run_ingest() -> list[dict[str, Any]]:
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
     manifest = load_manifest()
@@ -209,7 +387,9 @@ def run_ingest() -> list[dict[str, Any]]:
             },
         )
 
-        if ext == ".pdf":
+        if ext == ".pdf" and meta.get("chunking") == "guideline_paras":
+            doc_chunks = chunk_guideline_pdf(file_path, meta)
+        elif ext == ".pdf":
             doc_chunks = chunk_pdf(file_path, meta)
         else:
             text = file_path.read_text(encoding="utf-8")

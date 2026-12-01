@@ -62,3 +62,28 @@ HKMA AI documents bind banks only; citing them for an SFC-licensed firm is citin
 **Case 3 judged high-risk** under SFC 24EC55 paras 8-9 (automated KYC conclusions and AI risk warnings to retail can misinform investors). This makes para 18 (human in the loop) and para 30 (notify SFC) must-items. Judgment call, recorded in the answer key's `assumptions`.
 
 **Coverage defines who the tool can serve.** Without SFC 24EC55 in the corpus, no retrieval tuning could score on case 3.
+
+## 2026-12-02 · Core compliance corpus (AML/CFT + Code of Conduct)
+
+**Why add non-AI documents:** real RegTech demand (KYC, AML monitoring, regulatory change) centres on core compliance; the corpus was AI-heavy.
+Added SFC AML/CFT Guideline (Jun 2023, 211 pp), SFC Code of Conduct (Jan 2026, 278 pp), HKMA AML-2 (May 2023, 91 pp). Corpus: 122 → 839 chunks.
+
+**Whole documents chunked by their own paragraph numbers (option B), not by page (A) or hand-picked chapters (C).**
+Page citations weaken "traceable to the clause"; hand-picking chapters pre-filters for the test cases and inflates scores.
+Chunker (`chunk_guideline_pdf`, opt-in via `"chunking": "guideline_paras"` in the manifest):
+- Table-of-contents pages detected by bare page-number lines (TOC 20-30% of lines, body ~2%); otherwise the TOC's "1.1, 1.2…" hijack the numbering.
+- Real paragraph IDs = longest increasing subsequence of line-start marks; greedy "keep if larger" would be derailed by one stray cross-reference.
+- Group same-chapter paragraphs up to 1,600 chars; break at sub-section headings (4.10 before 4.10.1); split oversized paragraphs into `_partN` keeping the official ID.
+- Schedules/appendices after the numbered body fall back to page chunks.
+Known gap: letter-suffixed IDs ("5.1A") are not recognised; their text merges into the previous paragraph.
+
+**Effect of 6x corpus growth (k=6, must-items):**
+
+| strategy | case 1 before→after | case 3 before→after |
+|---|---|---|
+| baseline | 2→2 | 0→0 |
+| expand | 6→6 | 0→0 |
+| rewrite | 3→1 | 3→4 |
+| rewrite+expand | 5→4 | 8→8 |
+
+Case 1 rewrite dropped because the LLM queries literally say "SFC Code of Conduct" / "professional investors" — a document that now exists and is long, so its chunks win those queries. More coverage = more competition; single-stage top-k is starting to break, which motivates the two-stage (coarse recall → LLM rerank) design planned next.
