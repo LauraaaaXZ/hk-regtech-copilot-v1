@@ -88,6 +88,23 @@ Known gap: letter-suffixed IDs ("5.1A") are not recognised; their text merges in
 
 Case 1 rewrite dropped because the LLM queries literally say "SFC Code of Conduct" / "professional investors" — a document that now exists and is long, so its chunks win those queries. More coverage = more competition; single-stage top-k is starting to break, which motivates the two-stage (coarse recall → LLM rerank) design planned next.
 
+## 2026-12-02 · Literature check: old road vs current practice
+
+Honest audit: the retrieval fixes so far (sub-queries, hand-written CN→EN synonyms, LLM query rewrite, whole-document expansion) were patches for observed failures, built without first checking how others solve them.
+
+| Current practice (2025-26) | Evidence | Us |
+|---|---|---|
+| Chunk by document structure | widely recommended | ✅ paragraph-number chunking |
+| Paragraph-level answer key + recall@k | RegNLP/ObliQA (ADGM regs, ~28k Qs) does the same | ✅ |
+| Multi-query rewrite | common | ✅ |
+| Hybrid BM25 + dense embeddings, fused (RRF) | RIRAG-2025 FusionRAG: recall@10 78.2 vs BM25 64.2 vs dense-only 49.1 | ❌ BM25 only; synonym table is a brittle stand-in for multilingual embeddings |
+| Contextual chunks (prepend doc/section context before indexing) | Anthropic: top-20 failures −35% (embeddings), −49% (+BM25), −67% (+rerank) | ❌ chunks lack heading context |
+| Retrieve ~50 → rerank to a few | standard two-stage | ⏳ planned |
+| Metadata filters (regulator, doc type, date) | standard | ❌ (the "routing" idea) |
+| LLM extracts facts, deterministic rules decide | research frontier (PolicyGuard, GraphCompliance), not yet consensus | 💡 user's "certain pool" idea; matches this trend |
+
+Caveats: figures are each source's own benchmarks (Anthropic tested code, papers, fiction — not regulations); a 2026 financial benchmark found BM25 beat a dense method, so gains are dataset-specific → always confirm on our own eval. "RAG complexity should be earned": add a component only when the eval shows it helps.
+
 ## 2026-12-02 · Case 4: pure AML/KYC
 
 **Scenario:** SFC-licensed broker onboarding a BVI holding company (two offshore layers), beneficial owner in a FATF increased-monitoring jurisdiction whose *brother* is a deputy minister, first HK$20m from a third-party company account, refuses intermediate share registers.
