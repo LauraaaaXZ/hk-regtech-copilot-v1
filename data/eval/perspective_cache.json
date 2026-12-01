@@ -130,5 +130,26 @@
       "\"KYC record-keeping and audit trail obligations for automated KYC conclusions\"",
       "\"Elimination of human review for AI decisions and implications for regulatory compliance\""
     ]
+  },
+  "6514489af161a5f3": {
+    "model": "DeepSeek-V4-Flash",
+    "label": "single:15",
+    "queries": [
+      "\"licensing requirements SFC Type 1 dealing in securities institutional account BVI investment holding company\"",
+      "\"product authorisation SFC securities account opening institutional client Hong Kong\"",
+      "\"SFC prior approval beneficial owner FATF enhanced monitoring jurisdiction\"",
+      "\"consultation SFC notification enhanced due diligence beneficial owner politically exposed person\"",
+      "\"professional investor eligibility SFC institutional account BVI company offshore structure\"",
+      "\"suitability obligations SFC institutional client third-party funding source\"",
+      "\"disclosure requirements SFC client securities account ultimate beneficial owner refusal shareholder register\"",
+      "\"third-party payment AML SFC guidance incoming funds from unrelated company\"",
+      "\"anti-money laundering customer due diligence SFC layered corporate structure nominee shareholders\"",
+      "\"PEP screening HKMA SFC beneficial owner sibling deputy minister FATF grey list jurisdiction\"",
+      "\"cybersecurity operational risk SFC third-party data transmission client information offshore systems\"",
+      "\"personal data privacy PDPO Hong Kong confidential client information cross-border transfer\"",
+      "\"model validation SFC technology risk automated account opening system testing requirements\"",
+      "\"resilience requirements SFC business continuity plan institutional client onboarding\"",
+      "\"record keeping SFC AML CDD documents refusal to provide corporate ownership records\""
+    ]
   }
 }
