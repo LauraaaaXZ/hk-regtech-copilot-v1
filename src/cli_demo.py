@@ -40,7 +40,14 @@ def main() -> None:
         default="",
         help="Model name (leave blank in hkubs_gateway to auto-pick from available_models())",
     )
-    parser.add_argument("--top-k", type=int, default=6, help="Number of regulatory chunks to retrieve")
+    parser.add_argument("--top-k", type=int, default=10, help="Number of regulatory chunks to retrieve")
+    parser.add_argument(
+        "--retrieval",
+        type=str,
+        default="routed",
+        choices=["routed", "baseline"],
+        help="routed: regulator routing + LLM query rewrite + RRF (default); baseline: single-query BM25",
+    )
     args = parser.parse_args()
 
     if args.query.strip():
@@ -58,6 +65,7 @@ def main() -> None:
         top_k=args.top_k,
         mode=args.mode,
         model=args.model,
+        retrieval=args.retrieval,
     )
 
     OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -65,7 +73,14 @@ def main() -> None:
     out_path = OUTPUTS_DIR / f"report_{label}_{args.mode}_{ts}.md"
     out_path.write_text(result["report_markdown"], encoding="utf-8")
 
+    info = result["retrieval_info"]
     print(f"[OK] Mode={args.mode} | Hits={len(result['retrieved_chunks'])} | Saved={out_path}")
+    print(
+        f"     Retrieval={info['strategy']} | Firm regulator={info['firm_regulator']} | "
+        f"Prompt chars={info['prompt_chars']:,} | Dropped for size={info['dropped_for_budget']}"
+    )
+    if info.get("fallback_reason"):
+        print(f"     WARNING fallback: {info['fallback_reason']}")
     print("-" * 72)
     for c in result["retrieved_chunks"]:
         print(f"  - [{c['chunk_id']}] ({c['regulator']}, score={c['score']}) {c['section_or_page']}")

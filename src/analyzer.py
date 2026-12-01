@@ -8,7 +8,12 @@ from typing import Any
 
 import requests
 
+from query_rewrite import generate_queries, multi_query_search
 from retriever import BilingualBM25Retriever, format_chunks_for_prompt
+from routing import detect_firm_regulator, regulator_weights
+
+# HKUBS gateway rejects prompts over 32,000 characters (gateway policy); keep a margin.
+MAX_PROMPT_CHARS = {"hkubs_gateway": 30_000}
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 SYSTEM_PROMPT_PATH = BASE_DIR / "prompts" / "compliance_system.md"
@@ -139,19 +144,102 @@ def call_openai_compat(system_prompt: str, user_prompt: str, model: str) -> str:
     return data["choices"][0]["message"]["content"].strip()
 
 
-def build_dry_run_report(scenario: str, chunks: list[dict[str, Any]], user_prompt: str) -> str:
+def retrieve(
+    retriever: BilingualBM25Retriever,
+    scenario: str,
+    top_k: int,
+    regulator_filter: list[str] | None = None,
+    strategy: str = "routed",
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Pick the evidence chunks for a scenario. Returns (chunks, retrieval_info).
+
+    "routed" (default, best on the eval set, see LEARNING_LOG 2026-12-02):
+      1. deterministic rules decide the firm's regulator; the other regulator's
+         documents are down-weighted x0.3 (routing.py);
+      2. the gateway LLM rewrites the scenario into English compliance queries
+         (cached per scenario);
+      3. per-query BM25 rankings are fused with reciprocal rank fusion.
+    If step 2 fails (no network / key / quota), fall back to single-query BM25 with
+    the same routing, and say so in retrieval_info instead of failing the run.
+    "baseline": the original single-query BM25 (kept for comparison).
+    """
+    firm = detect_firm_regulator(scenario)
+    weights = regulator_weights(firm, "soft")
+    info: dict[str, Any] = {"strategy": strategy, "firm_regulator": firm, "queries": []}
+
+    if strategy == "baseline":
+        chunks = retriever.search(scenario, top_k=top_k, regulator_filter=regulator_filter)
+    else:
+        try:
+            info["queries"] = generate_queries(scenario)
+            chunks = multi_query_search(retriever, info["queries"], top_k, weights, merge="rrf")
+        except Exception as exc:  # noqa: BLE001 - degrade gracefully, report why
+            info["strategy"] = "routed_fallback_bm25"
+            info["fallback_reason"] = f"{type(exc).__name__}: {str(exc)[:200]}"
+            chunks = retriever.search(scenario, top_k=top_k, regulator_weights=weights)
+        if regulator_filter:  # user-selected filter in the web UI
+            chunks = [c for c in chunks if c.get("regulator") in regulator_filter]
+    return chunks, info
+
+
+def fit_to_budget(
+    chunks: list[dict[str, Any]],
+    system_prompt: str,
+    user_template: str,
+    scenario: str,
+    max_chars: int | None,
+) -> tuple[list[dict[str, Any]], str, int]:
+    """Drop lowest-ranked chunks until system + user prompt fit max_chars.
+
+    Returns (kept_chunks, user_prompt, n_dropped). Chunks arrive ranked best-first.
+    """
+    kept = list(chunks)
+    while True:
+        user_prompt = user_template.format(
+            retrieved_chunks=format_chunks_for_prompt(kept), business_scenario=scenario
+        )
+        if max_chars is None or len(system_prompt) + len(user_prompt) <= max_chars or not kept:
+            return kept, user_prompt, len(chunks) - len(kept)
+        kept.pop()
+
+
+def build_dry_run_report(
+    scenario: str,
+    chunks: list[dict[str, Any]],
+    user_prompt: str,
+    info: dict[str, Any] | None = None,
+) -> str:
+    info = info or {}
     lines = [
         "# [Dry-Run 检索与溯源预览报告]",
         "",
-        "> 当前为 `dry_run` 离线校验模式（未调用 LLM）。切换到 `hkubs_gateway`（港大商学院 GenAI Gateway）、`ollama` 或 `openai_compat` 即可生成完整合规报告。",
+        "> 当前为 `dry_run` 模式：不生成报告，只展示检索结果。"
+        "（`routed` 检索会调用一次 gateway 生成检索问题，测试场景已缓存。）"
+        "切换到 `hkubs_gateway`、`ollama` 或 `openai_compat` 即可生成完整合规报告。",
         "",
         "## 输入业务场景",
         f"> {scenario}",
         "",
-        f"## 命中的监管条款（Top {len(chunks)}）",
-        "| 排名 | Chunk ID | 监管机构 | 文件与章节 | BM25 分数 |",
-        "| :---: | :--- | :--- | :--- | :---: |",
+        "## 检索路径",
+        f"- 检索策略：`{info.get('strategy', 'unknown')}`",
+        f"- 判定的机构监管者：`{info.get('firm_regulator') or '场景未说明'}`"
+        "（另一监管者的文件分数 ×0.3）",
     ]
+    if info.get("fallback_reason"):
+        lines.append(f"- ⚠️ 已退回单条 BM25 检索，原因：`{info['fallback_reason']}`")
+    if info.get("dropped_for_budget"):
+        lines.append(f"- ⚠️ 为满足字数上限，删去了排名最低的 {info['dropped_for_budget']} 条条款")
+    if info.get("queries"):
+        lines.append("- LLM 生成的检索问题：")
+        lines.extend(f"  - {q}" for q in info["queries"])
+    lines.extend(
+        [
+            "",
+            f"## 命中的监管条款（Top {len(chunks)}，按融合排名）",
+            "| 排名 | Chunk ID | 监管机构 | 文件与章节 | 单条检索 BM25 分数 |",
+            "| :---: | :--- | :--- | :--- | :---: |",
+        ]
+    )
     for rank, c in enumerate(chunks, start=1):
         lines.append(
             f"| {rank} | `{c['chunk_id']}` | {c['regulator']} | "
@@ -171,22 +259,23 @@ def build_dry_run_report(scenario: str, chunks: list[dict[str, Any]], user_promp
 
 def analyze_scenario(
     scenario: str,
-    top_k: int = 5,
+    top_k: int = 10,
     mode: str = "dry_run",
     model: str = "",
     regulator_filter: list[str] | None = None,
+    retrieval: str = "routed",
 ) -> dict[str, Any]:
     retriever = BilingualBM25Retriever.from_disk()
-    chunks = retriever.search(scenario, top_k=top_k, regulator_filter=regulator_filter)
+    chunks, info = retrieve(retriever, scenario, top_k, regulator_filter, strategy=retrieval)
     system_prompt, user_template = load_prompts()
-    formatted_chunks = format_chunks_for_prompt(chunks)
-    user_prompt = user_template.format(
-        retrieved_chunks=formatted_chunks,
-        business_scenario=scenario,
+    chunks, user_prompt, dropped = fit_to_budget(
+        chunks, system_prompt, user_template, scenario, MAX_PROMPT_CHARS.get(mode)
     )
+    info["dropped_for_budget"] = dropped
+    info["prompt_chars"] = len(system_prompt) + len(user_prompt)
 
     if mode == "dry_run":
-        report = build_dry_run_report(scenario, chunks, user_prompt)
+        report = build_dry_run_report(scenario, chunks, user_prompt, info)
         used_model = "none"
     elif mode == "hkubs_gateway":
         report, used_model = call_hkubs_gateway(system_prompt, user_prompt, model=model)
@@ -206,5 +295,6 @@ def analyze_scenario(
         "mode": mode,
         "model": used_model,
         "retrieved_chunks": chunks,
+        "retrieval_info": info,
         "report_markdown": report,
     }

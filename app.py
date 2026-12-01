@@ -59,7 +59,7 @@ with st.sidebar:
     else:
         default_model = "qwen3:4b" if mode == "ollama" else "gpt-4o-mini"
         model = st.text_input("模型名称", value=default_model)
-    top_k = st.slider("检索条款数 (Top-K)", min_value=2, max_value=10, value=6)
+    top_k = st.slider("检索条款数 (Top-K)", min_value=2, max_value=15, value=10)
     reg_options = ["SFC", "HKMA", "Cross-Border / Public"]
     selected_regs = st.multiselect("限定监管机构（留空=全部）", options=reg_options, default=[])
 

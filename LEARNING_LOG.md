@@ -155,6 +155,16 @@ RRF helps most at small k (case 1 @6: 1→4/6) and cost case 3 @10 one item (7�
 **Coarse-pool recall for a future rerank stage (v1+soft+rrf):** k=30 → case 1 6/6, case 3 8/8, case 4 1/6; k=50 → case 4 3/6. Cases 1/3: a reranker choosing ~10 of the top 30 could reach full recall within budget. Case 4: the coarse pool itself misses items.
 Why case 4 misses: per-query diagnosis shows most must-paragraphs at ranks 5-15 inside the right section (many similar AML paragraphs), and para 4.17.1 ("unable to complete CDD") never appears within the top 40 for any query: the queries say "refusal to provide share register", which shares no keywords with "failure to complete CDD measures". This is a meaning gap keyword search cannot bridge → needs either dense (semantic) retrieval or an LLM choosing sections from headings (the guideline's heading "4.17 Failure to satisfactorily complete CDD measures" is easy for an LLM to match).
 
+## 2026-12-02 · Best retrieval wired into the report pipeline
+
+`analyzer.analyze_scenario` now defaults to `retrieval="routed"` (= eval strategy `v1+soft+rrf`), `top_k=10`. Verified chunk-for-chunk identical to the eval strategy on cases 1, 3, 4.
+Design choices:
+- **Graceful fallback**: if the query-rewrite call fails, use single-query BM25 with the same regulator routing and state the reason in the report, rather than crash. Cost: a weaker report when the gateway is down; tested with a simulated outage.
+- **Size guard**: for `hkubs_gateway`, drop lowest-ranked chunks until system + user prompt ≤ 30,000 chars (gateway cap 32,000). Tested: 40 chunks → 13 kept, 29,936 chars. Current cases use 18-23k at k=10, so nothing is dropped.
+- **Transparency**: the dry-run report and CLI print the strategy, detected regulator, generated queries, prompt size and any chunks dropped, so a reviewer can see why each clause was chosen.
+- `--retrieval baseline` keeps the old path available for A/B comparison.
+Expected effect (must-items, k=10, cases 1+3+4): baseline 8/20 → routed 11/20; case 4 still 1/6 (coarse retrieval misses; see autonomous-run notes).
+
 ## 2026-12-02 · Case 4: pure AML/KYC
 
 **Scenario:** SFC-licensed broker onboarding a BVI holding company (two offshore layers), beneficial owner in a FATF increased-monitoring jurisdiction whose *brother* is a deputy minister, first HK$20m from a third-party company account, refuses intermediate share registers.
