@@ -190,6 +190,25 @@ Wired into the pipeline as `--retrieval routed_rerank` (2 gateway calls per repo
 
 **Citation checker fix:** `[SFC-24EC55#para26, 30]` and `para26(c), 27` now expand to every listed paragraph. Re-scoring the earlier case 3 report: 18 → 20 citations, still 0 fabricated. Caveat: "cited" ≠ "cited for the right point" — that report cites para 30 for "SFC encourages early discussion", not the mandatory notification.
 
+## 2026-12-02 · Case 3 real report on the rerank default; section routing from headings
+
+**Case 3 report (routed_rerank, 1 gateway call — rewrite and rerank were cached):** 7/8 must-items cited (was 5/8 + partial), 0 fabricated, 0 wrong-regulator. Fixed vs the previous report: high-risk definition (para 8) cited instead of "not covered"; para 30 now stated as a notification *obligation*; no irrelevant advice; PCPD framework correctly flagged as a real gap; HKMA rules correctly explained as not applicable. Remaining: scope para 6 never retrieved; the report states KYC conclusions "fit the high-risk definition" — para 8 only lists investment advice/research, so this is a judgment and should be worded as one.
+
+**Section routing (`section_route.py`):** the gateway LLM picks ≤6 sections from the firm-regulator's guideline headings (41 headings, mostly SFC AML Guideline); the best chunks of each section (RRF over the rewritten queries) join the rerank pool. Bridges meaning gaps BM25 can't (scenario "refuses share registers" ↔ heading "4.17 Failure to satisfactorily complete CDD measures").
+Case 4 picks were 4.3, 4.11, 4.13, 4.9, 4.17, 4.14 — 5 of its 6 must sections (chapter 11, third-party payments, has no headings so can't be picked). Cases 1/3 have no relevant headings (their circulars are flat), so the LLM picked AML sections anyway → noise.
+Three designs (must-items, k=10, cases 1+3+4):
+
+| design | case 1 | case 3 | case 4 | total |
+|---|---|---|---|---|
+| rerank only (current default) | 5 | 7 | 1 | 13/20 |
+| H1: section chunks displace coarse candidates (pool 30) | 5 | 4 | 5 | 14/20 |
+| H2: guaranteed slot per section, no rerank | 2 | 3 | 4 | 9/20 |
+| **H1b: section chunks ADDED to coarse top-24, 600-char excerpts** | **6** | **7** | **5** | **18/20** |
+
+Lessons: (1) an add-on candidate source must not displace the main one — H1's noise pushed case 3's real evidence out of the pool; (2) without the reranker as gatekeeper, noisy sources hurt (H2). Case 1's 5→6 under H1b is NOT a section-routing effect (its added sections are irrelevant) — likely pool/excerpt change or LLM variance. Confidence: **medium** (three LLM steps, one run each). Gateway: 10 calls this round (1 report, 3 section picks, 6 reranks).
+Wired as `--retrieval routed_sections_rerank` (4 gateway calls per new report: rewrite, sections, rerank, write). Not default yet.
+Bug found and fixed: section-added chunks carry no BM25 `score`; dry-run report, CLI and UI now tolerate that.
+
 ## 2026-12-02 · Case 4: pure AML/KYC
 
 **Scenario:** SFC-licensed broker onboarding a BVI holding company (two offshore layers), beneficial owner in a FATF increased-monitoring jurisdiction whose *brother* is a deputy minister, first HK$20m from a third-party company account, refuses intermediate share registers.
