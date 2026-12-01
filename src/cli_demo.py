@@ -44,11 +44,11 @@ def main() -> None:
     parser.add_argument(
         "--retrieval",
         type=str,
-        default="routed",
+        default="routed_rerank",
         choices=["routed", "routed_rerank", "baseline"],
         help=(
-            "routed: regulator routing + LLM query rewrite + RRF (default); "
-            "routed_rerank: routed top-30 then LLM rerank (+1 gateway call); "
+            "routed: regulator routing + LLM query rewrite + RRF; "
+            "routed_rerank: routed top-30 then LLM rerank, +1 gateway call (default); "
             "baseline: single-query BM25"
         ),
     )
