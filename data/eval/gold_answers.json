@@ -1,0 +1,93 @@
+{
+  "_readme": {
+    "purpose": "Answer key for measuring retrieval recall: which official paragraphs a compliance officer must see for each test case.",
+    "labels": {
+      "must": "Without it the report misses a red line or reaches a wrong conclusion.",
+      "nice": "Useful, but another must-item already covers the same point.",
+      "conditional": "Only applies if a fact the business has not yet stated turns out a certain way; should surface in Missing Facts.",
+      "expected_gaps": "Topics the knowledge base does NOT cover; the ideal report says so instead of citing a rule aimed at someone else."
+    },
+    "locators": "SFC circulars use official paragraph numbers ('paras'); HKMA PDFs use page numbers ('pages'). Never chunk IDs, which change whenever chunking changes."
+  },
+  "cases": [
+    {
+      "case_id": 1,
+      "status": "draft v1 (2026-12-01), reviewed in discussion",
+      "must": [
+        {
+          "doc_id": "SFC-23EC52",
+          "paras": [24, 25, 26],
+          "question": "1/2 What is the product; does tokenisation itself block retail?",
+          "why": "See-through: complexity follows the underlying asset; the mandatory PI-only restriction no longer applies to tokenised securities. Answers the business's explicit PI + retail question."
+        },
+        {
+          "doc_id": "SFC-23EC52",
+          "paras": [27],
+          "question": "2 Can it be sold to retail if the fund is NOT SFC-authorised?",
+          "why": "Public offering regimes (C(WUMP)O prospectus regime, SFO Part IV) apply to offering tokenised securities to the Hong Kong public. Key rule in the unauthorised branch."
+        },
+        {
+          "doc_id": "SFC-26EC22",
+          "paras": [1, 5, 8],
+          "question": "2 Can it be sold to retail if the fund IS SFC-authorised?",
+          "why": "Circular covers SFC-authorised products offered to the public; primary dealing allowed only if the underlying meets all authorisation requirements plus extra safeguards."
+        },
+        {
+          "doc_id": "SFC-26EC22",
+          "paras": [20, 21],
+          "question": "2 What must happen before launch?",
+          "why": "Prior consultation with the SFC is required; material changes may need prior approval."
+        },
+        {
+          "doc_id": "SFC-26EC22",
+          "paras": [10, 11, 12, 13, 14],
+          "question": "3 Technology and operational risk",
+          "why": "Product provider stays responsible despite outsourcing; ownership records; cyber/BCP; no public-permissionless chain without extra controls; must demonstrate soundness to the SFC."
+        },
+        {
+          "doc_id": "SFC-26EC22",
+          "paras": [17, 18],
+          "question": "4 Disclosure and who may distribute",
+          "why": "Offering documents must disclose settlement finality, ownership representation and tokenisation risks; distributors must be regulated intermediaries."
+        }
+      ],
+      "nice": [
+        {
+          "doc_id": "SFC-23EC52",
+          "paras": [10, 13],
+          "why": "Public-permissionless risk and issuer responsibility; already covered by 26EC22 paras 10-13."
+        },
+        {
+          "doc_id": "SFC-23EC52",
+          "paras": [17, 18, 19, 20],
+          "why": "Due diligence on issuer/vendors and client disclosure; overlaps 26EC22 paras 17-18."
+        },
+        {
+          "doc_id": "SFC-26EC22",
+          "paras": [15, 16, 19],
+          "why": "Third-party audit, legal opinion and staff competence on SFC request; supporting detail."
+        }
+      ],
+      "conditional": [
+        {
+          "doc_id": "HKMA-TOKDIST-2024",
+          "pages": [2, 3],
+          "condition": "The Hong Kong distribution partner is a bank (authorized institution).",
+          "why": "HKMA standards for AIs selling tokenised products."
+        },
+        {
+          "doc_id": "HKMA-GENAI-2024",
+          "pages": [3],
+          "condition": "A bank uses GenAI in customer-facing work for this product.",
+          "why": "HKMA GenAI principles bind authorized institutions, not SFC-licensed asset managers."
+        }
+      ],
+      "expected_gaps": [
+        {
+          "topic": "SFC requirements for licensed corporations using GenAI (due diligence summaries, risk disclosure drafting)",
+          "why": "The issuer is an SFC-licensed asset manager. Both AI documents in the knowledge base (HKMA 2024, HKMA 2026) target banks, so citing them as directly applicable would be citing the wrong regulator."
+        }
+      ]
+    }
+  ]
+}
