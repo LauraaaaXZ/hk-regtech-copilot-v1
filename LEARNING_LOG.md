@@ -165,6 +165,15 @@ Design choices:
 - `--retrieval baseline` keeps the old path available for A/B comparison.
 Expected effect (must-items, k=10, cases 1+3+4): previous pipeline (single-query BM25) 2/20 → routed 11/20; case 4 still 1/6 (coarse retrieval misses; see autonomous-run notes).
 
+## 2026-12-02 · First end-to-end report on the routed pipeline (case 3, gateway, 1 call)
+
+Prompt 20.5k chars, 10 chunks, 0 dropped. Citation check: 18 citations, **0 fabricated, 0 wrong-regulator** (no HKMA bank documents cited — routing worked).
+Must-items: 5/8 cited (human-in-the-loop 18(b) ranked as the top red line; disclosure 17; personal data 24; third-party 26; validation 14-15), 1/8 retrieved but under-used (para 30: report says SFC "encourages" early discussion but misses the mandatory notification for high-risk use), 2/8 not retrieved (para 6 scope; paras 7-9 high-risk definition).
+Failure pattern repeats from case 1 day one: because paras 7-9 were not retrieved, the report states the KB lacks a definition of "high-risk use case" — it is in the KB, just not in the evidence. A retrieval miss surfaces as a confident "not covered". → rerank stage should target this.
+Also: the report suggested looking at the tokenised-securities circular for the high-risk definition (irrelevant advice, not a citation, so the citation check can't catch it).
+Answer-key maintenance: case 3's expected gap "KYC/CDD rules not in KB" is outdated since the SFC AML Guideline was added; the report did not raise AML/CDD duties at all. Case 3 key needs revisiting.
+Checker limitation: `[SFC-24EC55#para26, 30]` is parsed as para26 only, so multi-paragraph citations are under-counted.
+
 ## 2026-12-02 · Case 4: pure AML/KYC
 
 **Scenario:** SFC-licensed broker onboarding a BVI holding company (two offshore layers), beneficial owner in a FATF increased-monitoring jurisdiction whose *brother* is a deputy minister, first HK$20m from a third-party company account, refuses intermediate share registers.
