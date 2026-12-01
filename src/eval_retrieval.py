@@ -17,6 +17,7 @@ SRC_DIR = Path(__file__).resolve().parent
 BASE_DIR = SRC_DIR.parent
 sys.path.insert(0, str(SRC_DIR))
 
+from perspectives import interleave, perspective_queries, single_call_queries  # noqa: E402
 from query_rewrite import generate_queries, multi_query_search  # noqa: E402
 from retriever import BilingualBM25Retriever, expand_to_documents  # noqa: E402
 
@@ -27,23 +28,42 @@ CASES_PATH = BASE_DIR / "data" / "test_cases.json"
 # --- Step 1: translate a chunk ID into the official locations it contains ---------
 # The answer key speaks in (doc, paragraph) / (doc, page); the retriever returns chunk
 # IDs. This function is the bridge, so re-chunking never invalidates the answer key.
-def locations_in_chunk(chunk_id: str) -> set[tuple[str, str, int]]:
+#
+# A location is (doc_id, kind, key) where key is a tuple so "4.10.3" -> (4, 10, 3) and
+# plain "19" -> (19,). Chunks cover a *range* of keys: "para4.10.3-4.10.6" can't be
+# enumerated (we don't know which IDs exist in between), but tuple comparison tells us
+# whether "4.10.4" falls inside it.
+Span = tuple[str, str, tuple[int, ...], tuple[int, ...]]  # (doc, kind, lo, hi)
+Loc = tuple[str, str, tuple[int, ...]]  # (doc, kind, key)
+
+
+def para_key(pid) -> tuple[int, ...]:
+    return tuple(int(x) for x in str(pid).split("."))
+
+
+def span_of_chunk(chunk_id: str) -> Span | None:
     doc_id, _, part = chunk_id.partition("#")
-    m = re.fullmatch(r"para(\d+)(?:-(\d+))?", part)  # e.g. para19-23
+    part = re.sub(r"_part\d+$", "", part)  # a split paragraph keeps its official ID
+    m = re.fullmatch(r"para([\d.]+)(?:-([\d.]+))?", part)  # para19-23, para4.10.3-4.10.6
     if m:
-        first = int(m.group(1))
-        last = int(m.group(2) or first)
-        return {(doc_id, "para", n) for n in range(first, last + 1)}
+        lo = para_key(m.group(1))
+        return (doc_id, "para", lo, para_key(m.group(2)) if m.group(2) else lo)
     m = re.fullmatch(r"P(\d+)-C\d+", part)  # e.g. P3-C1 = page 3
     if m:
-        return {(doc_id, "page", int(m.group(1)))}
-    return set()  # footnotes, markdown sections: not addressable in the answer key
+        page = (int(m.group(1)),)
+        return (doc_id, "page", page, page)
+    return None  # footnotes, markdown sections: not addressable in the answer key
+
+
+def covered(loc: Loc, spans: list[Span]) -> bool:
+    doc, kind, key = loc
+    return any(d == doc and k == kind and lo <= key <= hi for d, k, lo, hi in spans)
 
 
 # --- Step 2: list the locations one answer-key item asks for ----------------------
-def locations_in_item(item: dict) -> set[tuple[str, str, int]]:
+def locations_in_item(item: dict) -> set[Loc]:
     kind = "para" if "paras" in item else "page"
-    return {(item["doc_id"], kind, n) for n in item.get("paras", item.get("pages", []))}
+    return {(item["doc_id"], kind, para_key(n)) for n in item.get("paras", item.get("pages", []))}
 
 
 # --- Strategies: each returns the chunks that would be sent to the model -----------
@@ -63,7 +83,27 @@ def strat_rewrite_expand(retriever, scenario: str, k: int) -> list[dict]:
     return expand_to_documents(strat_rewrite(retriever, scenario, k), retriever.chunks)
 
 
+def strat_perspectives(retriever, scenario: str, k: int) -> list[dict]:
+    return multi_query_search(retriever, interleave(perspective_queries(scenario)), k)
+
+
+def strat_perspectives_expand(retriever, scenario: str, k: int) -> list[dict]:
+    return expand_to_documents(strat_perspectives(retriever, scenario, k), retriever.chunks)
+
+
+def strat_single15(retriever, scenario: str, k: int) -> list[dict]:
+    return multi_query_search(retriever, single_call_queries(scenario), k)
+
+
+def strat_single15_expand(retriever, scenario: str, k: int) -> list[dict]:
+    return expand_to_documents(strat_single15(retriever, scenario, k), retriever.chunks)
+
+
 STRATEGIES = {
+    "persp": strat_perspectives,  # multi-perspective (5 calls)
+    "persp+expand": strat_perspectives_expand,
+    "single15": strat_single15,  # control: 1 call, same query count
+    "single15+expand": strat_single15_expand,
     "baseline": strat_baseline,
     "expand_docs": strat_expand_docs,  # approach 1
     "rewrite": strat_rewrite,  # approach 2
@@ -73,17 +113,17 @@ STRATEGIES = {
 
 # --- Step 3: score one set of retrieved chunks ------------------------------------
 def score(chunks: list[dict], gold_case: dict) -> dict:
-    retrieved: set[tuple[str, str, int]] = set()
-    for chunk in chunks:
-        retrieved |= locations_in_chunk(chunk["chunk_id"])
+    spans = [s for s in (span_of_chunk(c["chunk_id"]) for c in chunks) if s]
 
     must_items = gold_case["must"]
     need = set().union(*(locations_in_item(it) for it in must_items))
     # Item-level: a red line counts as found if ANY of its paragraphs was retrieved,
     # because one paragraph is enough for the model to raise the issue.
-    missed = [it for it in must_items if not (locations_in_item(it) & retrieved)]
+    missed = [
+        it for it in must_items if not any(covered(loc, spans) for loc in locations_in_item(it))
+    ]
     return {
-        "para_recall": (len(need & retrieved), len(need)),
+        "para_recall": (sum(covered(loc, spans) for loc in need), len(need)),
         "item_recall": (len(must_items) - len(missed), len(must_items)),
         "missed": missed,
         # Cost side of the tradeoff: how much text the model has to read.

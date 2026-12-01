@@ -1,0 +1,134 @@
+{
+  "2e02cb4af3ee5499": {
+    "model": "DeepSeek-V4-Flash",
+    "label": "perspective:licensing:3",
+    "queries": [
+      "SFC authorization requirements for tokenized SFC-authorized funds under the Code on Unit Trusts and Mutual Funds",
+      "HKMA requirements for retail investor access to tokenized products under the SFC/HKMA Joint Circular on tokenized securities",
+      "SFC licensing implications and notification requirements for using large language models to automate client due diligence and risk disclosure generation"
+    ]
+  },
+  "993d5731fbbd17eb": {
+    "model": "DeepSeek-V4-Flash",
+    "label": "perspective:investor_protection:3",
+    "queries": [
+      "\"professional investor\" suitability tokenized fund disclosure Hong Kong SFC",
+      "retail investor tokenized money market fund selling restrictions Hong SFC HKMA",
+      "large language model client due diligence risk disclosure compliance Hong Kong SFC automated advice"
+    ]
+  },
+  "e7be39c74e81acbf": {
+    "model": "DeepSeek-V4-Flash",
+    "label": "perspective:tech_ops:3",
+    "queries": [
+      "\"SFC tokenised fund cybersecurity resilience requirements third-party provider risk management\"",
+      "\"HKMA model risk validation large language model automated KYC summaries\"",
+      "\"HKMA operational risk retail investor tokenised money market fund technology validation\""
+    ]
+  },
+  "12583d824a69af12": {
+    "model": "DeepSeek-V4-Flash",
+    "label": "perspective:data_privacy:3",
+    "queries": [
+      "personal data privacy implications of using LLM to generate client due diligence summaries under Hong Kong data privacy law",
+      "SFC requirements for disclosure of client personal data to external AI systems in asset management",
+      "HKMA guidelines on confidential client information processing when using third-party AI models for risk disclosure documents"
+    ]
+  },
+  "44c8f0c827270e01": {
+    "model": "DeepSeek-V4-Flash",
+    "label": "perspective:aml_kyc:3",
+    "queries": [
+      "SFC AML guidelines for tokenized funds and investor due diligence requirements",
+      "HKMA supervisory policy for virtual asset related activities and AML/CFT obligations",
+      "SFC suitability obligations and retail investor protection for tokenized RWA products"
+    ]
+  },
+  "a11642670fc37d0c": {
+    "model": "DeepSeek-V4-Flash",
+    "label": "single:15",
+    "queries": [
+      "SFC licensing requirements for tokenised fund management activities",
+      "SFC product authorisation for tokenised securities and RWA funds",
+      "SFC circular on tokenised securities and virtual asset fund management",
+      "HKMA guidelines on tokenisation of traditional financial assets",
+      "SFC professional investor eligibility criteria for tokenised fund offerings",
+      "SFC retail investor suitability obligations for tokenised products",
+      "SFC disclosure requirements for tokenised money market funds",
+      "SFC consultation and notification duties for novel technology products",
+      "HKMA outsourcing guidelines for third-party technology service providers",
+      "SFC guidelines on use of generative AI and large language models in financial services",
+      "SFC cybersecurity and operational resilience requirements for digital asset platforms",
+      "Personal Data Privacy Ordinance compliance for client data processed by AI systems",
+      "SFC anti-money laundering and customer due diligence obligations for tokenised fund subscriptions",
+      "SFC suitability and selling practices for cross-border distribution of tokenised funds",
+      "HKMA data protection and confidentiality requirements for client information sent to external systems"
+    ]
+  },
+  "b0a9027b1d9ab2d9": {
+    "model": "DeepSeek-V4-Flash",
+    "label": "perspective:licensing:3",
+    "queries": [
+      "SFC licensing implications of using third-party AI services for automated KYC and client communications without human oversight",
+      "HKMA authorization requirements for outsourcing critical compliance functions to external cloud-based AI providers",
+      "SFC notification obligations for material changes to business operations involving automated client onboarding and risk disclosure systems"
+    ]
+  },
+  "3dd71c97d756b4ab": {
+    "model": "DeepSeek-V4-Flash",
+    "label": "perspective:investor_protection:3",
+    "queries": [
+      "SFC licensing and outsourcing requirements for using cloud-based AI to process client data and generate KYC conclusions",
+      "HKMA/SFC suitability obligations when AI-generated risk warnings are sent to retail clients without manual review",
+      "SFC disclosure and consent requirements for transmitting client personal data to third-party cloud AI services for automated decision-making"
+    ]
+  },
+  "5a4e10a119a4de94": {
+    "model": "DeepSeek-V4-Flash",
+    "label": "perspective:tech_ops:3",
+    "queries": [
+      "technology risk validation third-party AI model KYC automation Hong Kong SFC",
+      "cybersecurity data protection customer identification documents public cloud API HKMA",
+      "operational resilience automated retail client communications no human review regulatory compliance"
+    ]
+  },
+  "b663c9e5f7e24c7c": {
+    "model": "DeepSeek-V4-Flash",
+    "label": "perspective:data_privacy:3",
+    "queries": [
+      "personal data privacy implications of using third-party cloud AI models to process client identification documents and KYC data",
+      "SFC requirements for automated client communication and removal of human review in retail investor risk warnings",
+      "HKMA guidance on outsourcing to cloud services for processing confidential client information and automated decision-making"
+    ]
+  },
+  "e0bc8ad1a70ee0c6": {
+    "model": "DeepSeek-V4-Flash",
+    "label": "perspective:aml_kyc:3",
+    "queries": [
+      "\"AML KYC implications of using third-party AI for automated customer due diligence without manual review under SFC guidelines\"",
+      "\"HKMA requirements for outsourcing customer data processing to public cloud AI services in AML compliance workflows\"",
+      "\"SFC rules on automated retail client communications and risk warnings without human oversight in anti-money laundering context\""
+    ]
+  },
+  "34ec36e49324c473": {
+    "model": "DeepSeek-V4-Flash",
+    "label": "single:15",
+    "queries": [
+      "\"SFC cloud computing guidelines implications for licensed corporations using AI\"",
+      "\"HKMA outsourcing and third-party service provider requirements for external AI models\"",
+      "\"Product authorisation and regulatory approval for AI-generated KYC conclusions\"",
+      "\"Retail investor suitability and risk disclosure obligations for automated emails\"",
+      "\"Consultation or notification duties to SFC for adopting AI in client-facing processes\"",
+      "\"Professional versus retail investor eligibility for AI-driven investment product communications\"",
+      "\"Selling practices and fair treatment requirements for automated client communications\"",
+      "\"Technology risk validation and testing standards for AI model deployment in regulated activities\"",
+      "\"Model risk management and validation requirements for AI KYC decision-making\"",
+      "\"Cybersecurity and resilience obligations for external cloud-based AI API integration\"",
+      "\"Personal data privacy and confidential client information handling for AI data transmission\"",
+      "\"Data sent to external systems and cross-border data flow compliance under Hong Kong law\"",
+      "\"Anti-money laundering and customer due diligence requirements for AI-generated KYC reviews\"",
+      "\"KYC record-keeping and audit trail obligations for automated KYC conclusions\"",
+      "\"Elimination of human review for AI decisions and implications for regulatory compliance\""
+    ]
+  }
+}
