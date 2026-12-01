@@ -1,0 +1,9 @@
+.env
+__pycache__/
+*.pyc
+outputs/
+data/processed/
+.DS_Store
+
+# Personal job-search notes (keep local, never publish)
+docs/TARGET_STARTUPS_HK.md

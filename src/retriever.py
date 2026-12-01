@@ -1,0 +1,139 @@
+"""Pure-Python bilingual (English + Chinese) BM25 retriever with HK RegTech synonym expansion."""
+
+from __future__ import annotations
+
+import json
+import math
+import re
+from collections import Counter
+from pathlib import Path
+from typing import Any
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+CHUNKS_PATH = BASE_DIR / "data" / "processed" / "chunks.json"
+
+# Lightweight cross-lingual expansion so Chinese queries reliably hit English HKMA/SFC clauses.
+BILINGUAL_SYNONYMS: dict[str, list[str]] = {
+    "代币化": ["tokenised", "tokenisation", "tokenized", "rwa", "securities"],
+    "美债": ["bond", "money", "market", "fund", "underlying", "securities"],
+    "零售": ["retail", "investor", "protection", "complex"],
+    "专业投资者": ["professional", "investor", "pi"],
+    "大模型": ["genai", "generative", "llm", "hallucination", "explainability"],
+    "人工智能": ["genai", "generative", "llm", "ai", "governance"],
+    "尽调": ["due", "diligence", "kyc", "aml", "customer"],
+    "托管": ["custody", "private", "key", "ownership"],
+    "披露": ["disclosure", "transparency", "risk"],
+    "人工复核": ["human", "hitl", "accountability", "verification"],
+    "隐私": ["privacy", "pdpo", "data", "confidential", "leak"],
+    "外汇": ["fx", "foreign", "exchange", "safe", "quota", "smurfing"],
+    "拼单": ["smurfing", "quota", "personal", "fx"],
+    "私募": ["private", "fund", "qdlp", "qdie", "odi"],
+    "地产": ["real", "estate", "restricted", "odi"],
+    "稳定币": ["stablecoin", "tokenised", "hkma"],
+    "跨境": ["cross-border", "outbound", "odi", "qdii", "qdlp", "qdie"],
+    "分销": ["distribution", "distributing", "intermediaries", "sale"],
+}
+
+
+def tokenize(text: str, expand_synonyms: bool = False) -> list[str]:
+    text_lower = text.lower()
+    en_tokens = re.findall(r"[a-z0-9][a-z0-9\-_]{1,}", text_lower)
+    cjk_chars = re.findall(r"[\u4e00-\u9fff]", text_lower)
+    cjk_bigrams = [
+        cjk_chars[i] + cjk_chars[i + 1] for i in range(len(cjk_chars) - 1)
+    ]
+    tokens = en_tokens + cjk_chars + cjk_bigrams
+
+    if expand_synonyms:
+        for zh_term, en_list in BILINGUAL_SYNONYMS.items():
+            if zh_term in text_lower:
+                tokens.extend(en_list)
+    return tokens
+
+
+class BilingualBM25Retriever:
+    def __init__(self, chunks: list[dict[str, Any]], k1: float = 1.5, b: float = 0.75) -> None:
+        self.chunks = chunks
+        self.k1 = k1
+        self.b = b
+        self.doc_tokens = [
+            tokenize(
+                f"{c.get('regulator', '')} {c.get('doc_name', '')} "
+                f"{c.get('section_or_page', '')} {c.get('text', '')}",
+                expand_synonyms=False,
+            )
+            for c in chunks
+        ]
+        self.doc_freqs: Counter[str] = Counter()
+        for toks in self.doc_tokens:
+            for term in set(toks):
+                self.doc_freqs[term] += 1
+        self.avg_dl = (
+            sum(len(t) for t in self.doc_tokens) / len(self.doc_tokens)
+            if self.doc_tokens
+            else 1.0
+        )
+
+    @classmethod
+    def from_disk(cls, path: Path = CHUNKS_PATH) -> "BilingualBM25Retriever":
+        if not path.exists():
+            raise FileNotFoundError(
+                f"Chunks file not found at {path}. Run `python src/ingest.py` first."
+            )
+        chunks = json.loads(path.read_text(encoding="utf-8"))
+        return cls(chunks)
+
+    def search(
+        self,
+        query: str,
+        top_k: int = 5,
+        regulator_filter: list[str] | None = None,
+    ) -> list[dict[str, Any]]:
+        q_tokens = tokenize(query, expand_synonyms=True)
+        n_docs = len(self.chunks)
+        scored: list[tuple[float, dict[str, Any]]] = []
+
+        for chunk, toks in zip(self.chunks, self.doc_tokens):
+            if regulator_filter and chunk.get("regulator") not in regulator_filter:
+                continue
+            tf_map = Counter(toks)
+            dl = len(toks) or 1
+            score = 0.0
+            for term in q_tokens:
+                df = self.doc_freqs.get(term, 0)
+                if df == 0:
+                    continue
+                idf = math.log((n_docs - df + 0.5) / (df + 0.5) + 1.0)
+                tf = tf_map.get(term, 0)
+                if tf > 0:
+                    denom = tf + self.k1 * (1 - self.b + self.b * (dl / self.avg_dl))
+                    score += idf * (tf * (self.k1 + 1)) / denom
+            if score > 0:
+                enriched = dict(chunk)
+                enriched["score"] = round(score, 4)
+                scored.append((score, enriched))
+
+        scored.sort(key=lambda x: x[0], reverse=True)
+        return [item for _, item in scored[:top_k]]
+
+
+def format_chunks_for_prompt(chunks: list[dict[str, Any]]) -> str:
+    if not chunks:
+        return "（无匹配条款片段）"
+    blocks: list[str] = []
+    for c in chunks:
+        blocks.append(
+            "\n".join(
+                [
+                    "---",
+                    f"Chunk ID: {c['chunk_id']}",
+                    f"Regulator: {c['regulator']}",
+                    f"Document: {c['doc_name']}",
+                    f"Section / Page: {c['section_or_page']}",
+                    f"Source URL: {c.get('source_url', 'N/A')}",
+                    "Content:",
+                    c["text"],
+                ]
+            )
+        )
+    return "\n".join(blocks)

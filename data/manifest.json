@@ -1,0 +1,29 @@
+[
+  {
+    "doc_id": "SFC-TOK-01",
+    "regulator": "SFC",
+    "doc_name": "SFC Tokenised Securities & Authorised Products (Starter Public Summary)",
+    "effective_date": "2023-11-02",
+    "source_url": "https://apps.sfc.hk/edistributionWeb/gateway/EN/circular/",
+    "filename": "01_sfc_tokenised_securities_summary.md",
+    "status": "starter_summary"
+  },
+  {
+    "doc_id": "HKMA-TOK-GENAI-02",
+    "regulator": "HKMA",
+    "doc_name": "HKMA Tokenised Product Distribution & GenAI Consumer Protection (Starter Public Summary)",
+    "effective_date": "2024-02-20",
+    "source_url": "https://www.hkma.gov.hk/eng/regulatory-resources/regulatory-guides/circulars/",
+    "filename": "02_hkma_tokenised_and_genai_summary.md",
+    "status": "starter_summary"
+  },
+  {
+    "doc_id": "CROSSBORDER-03",
+    "regulator": "Cross-Border / Public",
+    "doc_name": "Mainland-HK Cross-Border Investment Channels Public Overview (Starter Summary)",
+    "effective_date": "2026-01-01",
+    "source_url": "https://www.safe.gov.cn/",
+    "filename": "03_cross_border_channels_summary.md",
+    "status": "starter_summary"
+  }
+]

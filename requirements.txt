@@ -1,0 +1,5 @@
+pymupdf>=1.24.0
+requests>=2.31.0
+hkubs-genai>=0.2.0
+# Optional for web UI demo:
+# streamlit>=1.38.0
