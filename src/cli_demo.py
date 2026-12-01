@@ -40,7 +40,7 @@ def main() -> None:
         default="",
         help="Model name (leave blank in hkubs_gateway to auto-pick from available_models())",
     )
-    parser.add_argument("--top-k", type=int, default=4, help="Number of regulatory chunks to retrieve")
+    parser.add_argument("--top-k", type=int, default=6, help="Number of regulatory chunks to retrieve")
     args = parser.parse_args()
 
     if args.query.strip():

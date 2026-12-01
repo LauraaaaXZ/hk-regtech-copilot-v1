@@ -16,7 +16,8 @@
 | 中英双语检索 (`src/retriever.py`) | ✅ 已完成 | 纯 Python BM25（支持英文分词 + 中文二字/单字切分，零外部依赖） |
 | 命令行运行器 (`src/cli_demo.py`) | ✅ 已完成 | 支持 `dry_run` / `ollama` / `openai_compat` 三种模式并导出 `.md` 报告 |
 | 网页演示界面 (`app.py`) | ✅ 已完成 | 需额外 `pip install streamlit` 后运行 `streamlit run app.py` |
-| 官方 PDF 原文语料 | ⏳ 待你放入 | 当前使用 `data/raw_docs/` 下 3 份公开要点样本跑通流程；正式演示前替换为官方原版 PDF |
+| 官方原文语料 | ✅ 已替换（跨境部分除外） | SFC 23EC52 / 26EC22（官网正文 .txt，按段落号切块）+ HKMA 4 份官方 PDF（按页切块），共 103 chunks；旧 SFC/HKMA 摘要移至 `data/archive_summaries/` |
+| 跨境通道语料 | ⏳ 仍为摘要 | `03_cross_border_channels_summary.md` 仍是 starter summary，case 2 依赖它；演示时需说明或换成 SAFE/发改委公开原文 |
 
 ---
 
@@ -41,4 +42,5 @@
 ---
 
 ## 4. 变更日志（Log）
+- `2026-12-01`：换入 SFC/HKMA 官方原文（含 HKMA 2026-10 AI 监管指引）；检索改为按子句保底召回 + 补充 SFC 术语同义词（零售→public）+ 脚注降权；默认 top_k 4→6。
 - `2026-12-01`：初始化 `hk-regtech-copilot-v1` 完整可移植骨架，内置 3 份公开要点样本与 3 个测试场景，完成冒烟测试。

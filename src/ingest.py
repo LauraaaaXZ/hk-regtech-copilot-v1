@@ -51,6 +51,77 @@ def chunk_markdown(text: str, meta: dict[str, Any]) -> list[dict[str, Any]]:
     return chunks
 
 
+def chunk_numbered_text(
+    text: str, meta: dict[str, Any], max_chars: int = 1600
+) -> list[dict[str, Any]]:
+    """Split circular text on its numbered paragraphs ("1. ", "2. ", ...).
+
+    Only accepts numbers in strict sequence, so stray list items inside a paragraph
+    don't start a new one. Consecutive short paragraphs are grouped up to max_chars
+    and labelled "Para a-b" so citations map back to the official paragraph numbers.
+    """
+    starts: list[tuple[int, int]] = []  # (paragraph number, char offset)
+    expected = 1
+    for m in re.finditer(r"(?m)^(\d{1,3})\.\s", text):
+        if int(m.group(1)) == expected:
+            starts.append((expected, m.start()))
+            expected += 1
+    if not starts:
+        return []
+
+    paras = []
+    for i, (num, pos) in enumerate(starts):
+        end = starts[i + 1][1] if i + 1 < len(starts) else len(text)
+        paras.append((num, re.sub(r"\n{3,}", "\n\n", text[pos:end]).strip()))
+
+    # Footnotes ("1 See ...", "7 Please also refer ...") trail the last paragraph;
+    # split them off so their keywords don't inflate that paragraph's score.
+    footnotes = ""
+    last_num, last_body = paras[-1]
+    fn = re.search(r"(?m)^\d{1,2} \S", last_body)
+    if fn:
+        paras[-1] = (last_num, last_body[: fn.start()].strip())
+        footnotes = last_body[fn.start():].strip()
+
+    chunks: list[dict[str, Any]] = []
+    group: list[tuple[int, str]] = []
+
+    def flush() -> None:
+        first, last = group[0][0], group[-1][0]
+        label = f"Para {first}" if first == last else f"Para {first}-{last}"
+        chunks.append(
+            {
+                "chunk_id": f"{meta['doc_id']}#para{first}" + (f"-{last}" if last != first else ""),
+                "doc_id": meta["doc_id"],
+                "regulator": meta["regulator"],
+                "doc_name": meta["doc_name"],
+                "effective_date": meta.get("effective_date", ""),
+                "source_url": meta.get("source_url", ""),
+                "status": meta.get("status", "official_text"),
+                "section_or_page": label,
+                "text": "\n\n".join(p for _, p in group),
+            }
+        )
+
+    for num, body in paras:
+        if group and sum(len(p) for _, p in group) + len(body) > max_chars:
+            flush()
+            group = []
+        group.append((num, body))
+    if group:
+        flush()
+    if footnotes:
+        chunks.append(
+            {
+                **{k: v for k, v in chunks[-1].items() if k not in ("chunk_id", "section_or_page", "text")},
+                "chunk_id": f"{meta['doc_id']}#footnotes",
+                "section_or_page": "Footnotes",
+                "text": footnotes,
+            }
+        )
+    return chunks
+
+
 def chunk_pdf(pdf_path: Path, meta: dict[str, Any], max_chars: int = 1600) -> list[dict[str, Any]]:
     """Extract PDF pages using PyMuPDF (pymupdf) and split oversized pages cleanly."""
     try:
@@ -142,7 +213,12 @@ def run_ingest() -> list[dict[str, Any]]:
             doc_chunks = chunk_pdf(file_path, meta)
         else:
             text = file_path.read_text(encoding="utf-8")
-            doc_chunks = chunk_markdown(text, meta)
+            # chunk_markdown treats heading-less text as one giant section, so only
+            # use it when the file actually has ## headings.
+            if re.search(r"(?m)^##\s+", text):
+                doc_chunks = chunk_markdown(text, meta)
+            else:
+                doc_chunks = chunk_numbered_text(text, meta)
             if not doc_chunks and text.strip():
                 doc_chunks = [
                     {

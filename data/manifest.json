@@ -1,21 +1,57 @@
 [
   {
-    "doc_id": "SFC-TOK-01",
+    "doc_id": "SFC-23EC52",
     "regulator": "SFC",
-    "doc_name": "SFC Tokenised Securities & Authorised Products (Starter Public Summary)",
+    "doc_name": "Circular on intermediaries engaging in tokenised securities-related activities (23EC52)",
     "effective_date": "2023-11-02",
-    "source_url": "https://apps.sfc.hk/edistributionWeb/gateway/EN/circular/",
-    "filename": "01_sfc_tokenised_securities_summary.md",
-    "status": "starter_summary"
+    "source_url": "https://apps.sfc.hk/edistributionWeb/gateway/EN/circular/doc?refNo=23EC52",
+    "filename": "sfc_23EC52.txt",
+    "status": "official_text"
   },
   {
-    "doc_id": "HKMA-TOK-GENAI-02",
+    "doc_id": "SFC-26EC22",
+    "regulator": "SFC",
+    "doc_name": "Circular on tokenisation of SFC-authorised investment products (26EC22, revised 2026-04-20)",
+    "effective_date": "2026-04-20",
+    "source_url": "https://apps.sfc.hk/edistributionWeb/gateway/EN/circular/doc?refNo=26EC22",
+    "filename": "sfc_26EC22.txt",
+    "status": "official_text"
+  },
+  {
+    "doc_id": "HKMA-TOKDIST-2024",
     "regulator": "HKMA",
-    "doc_name": "HKMA Tokenised Product Distribution & GenAI Consumer Protection (Starter Public Summary)",
+    "doc_name": "Sale and distribution of tokenised products",
     "effective_date": "2024-02-20",
-    "source_url": "https://www.hkma.gov.hk/eng/regulatory-resources/regulatory-guides/circulars/",
-    "filename": "02_hkma_tokenised_and_genai_summary.md",
-    "status": "starter_summary"
+    "source_url": "https://brdr.hkma.gov.hk/eng/doc-ldg/docId/20240220-10-EN",
+    "filename": "Sale and distribution of tokenised products.pdf",
+    "status": "official_pdf"
+  },
+  {
+    "doc_id": "HKMA-GENAI-2024",
+    "regulator": "HKMA",
+    "doc_name": "Consumer Protection in respect of Use of Generative Artificial Intelligence",
+    "effective_date": "2024-08-19",
+    "source_url": "https://brdr.hkma.gov.hk/eng/doc-ldg/docId/20241107-1-EN",
+    "filename": "Consumer Protection in respect of Use of Generative AI.pdf",
+    "status": "official_pdf"
+  },
+  {
+    "doc_id": "HKMA-AI-2026",
+    "regulator": "HKMA",
+    "doc_name": "Supervisory Guidance for Responsible Adoption of Artificial Intelligence (Annex A)",
+    "effective_date": "2026-10-15",
+    "source_url": "https://brdr.hkma.gov.hk/eng/doc-ldg/docId/20261015-2-EN",
+    "filename": "Responsible Adoption of AI.pdf",
+    "status": "official_pdf"
+  },
+  {
+    "doc_id": "HKMA-SCI-2025",
+    "regulator": "HKMA",
+    "doc_name": "Guideline on Supervision of Licensed Stablecoin Issuers (Stablecoins Ordinance)",
+    "effective_date": "2025-08-01",
+    "source_url": "https://www.hkma.gov.hk/media/eng/doc/key-functions/ifc/stablecoin-issuers/Guideline_on_supervision_of_licensed_stablecoin_issuers_eng.pdf",
+    "filename": "Guideline_on_supervision_of_licensed_stablecoin_issuers_eng.pdf",
+    "status": "official_pdf"
   },
   {
     "doc_id": "CROSSBORDER-03",

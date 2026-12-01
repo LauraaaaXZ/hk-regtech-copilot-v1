@@ -16,7 +16,11 @@ CHUNKS_PATH = BASE_DIR / "data" / "processed" / "chunks.json"
 BILINGUAL_SYNONYMS: dict[str, list[str]] = {
     "代币化": ["tokenised", "tokenisation", "tokenized", "rwa", "securities"],
     "美债": ["bond", "money", "market", "fund", "underlying", "securities"],
-    "零售": ["retail", "investor", "protection", "complex"],
+    # SFC calls retail offerings "offering to the public"; the word "retail" rarely appears.
+    "零售": ["retail", "public", "investor", "protection", "complex"],
+    "基金": ["fund", "authorised", "investment", "product", "unit", "share", "class"],
+    "认购": ["subscription", "dealing", "offering", "primary"],
+    "持牌": ["licensed", "intermediaries", "corporations"],
     "专业投资者": ["professional", "investor", "pi"],
     "大模型": ["genai", "generative", "llm", "hallucination", "explainability"],
     "语言模型": ["genai", "generative", "llm", "hallucination", "explainability"],
@@ -147,6 +151,10 @@ class BilingualBM25Retriever:
                 if tf > 0:
                     denom = tf + self.k1 * (1 - self.b + self.b * (dl / self.avg_dl))
                     score += idf * (tf * (self.k1 + 1)) / denom
+            # Footnotes are keyword-dense cross-references; keep them retrievable
+            # but don't let them outrank the operative paragraphs.
+            if chunk.get("section_or_page") == "Footnotes":
+                score *= 0.5
             if score > 0:
                 enriched = dict(chunk)
                 enriched["score"] = round(score, 4)
