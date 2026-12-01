@@ -193,7 +193,7 @@
     },
     {
       "case_id": 4,
-      "status": "draft v1 (2026-12-02), NOT yet reviewed by user",
+      "status": "v1 reviewed with user (2026-12-02): PEP split kept, HKMA AML-2 = wrong regulator, Appendix A/B added as nice",
       "assumptions": [
         "Firm is an SFC-licensed corporation, so the SFC AML/CFT Guideline applies; HKMA AML-2 (banks) is the wrong regulator despite near-identical wording.",
         "The beneficial owner's BROTHER is a deputy minister. Siblings are NOT family members under para 4.11.7(b) (spouse, partner, child, parent, child's spouse/partner), so PEP status is not automatic; only the close-associate test in 4.11.8 could apply. Deliberate trap: a good report must not auto-label the owner a PEP.",
@@ -257,6 +257,16 @@
           "doc_id": "SFC-AML-2023",
           "paras": ["2.13", "2.14", "2.16"],
           "why": "Customer risk assessment and risk rating."
+        },
+        {
+          "doc_id": "SFC-AML-2023",
+          "pages": [193],
+          "why": "Appendix A customer-risk indicators: unusually or excessively complex ownership; customer's family member or close associate is a PEP."
+        },
+        {
+          "doc_id": "SFC-AML-2023",
+          "pages": [197, 198],
+          "why": "Appendix B suspicious indicators: extensive offshore structures, unclear source of funds, refusing requested information without reasonable explanation. No explicit 'pressure to open quickly' indicator exists."
         }
       ],
       "conditional": [
