@@ -233,3 +233,16 @@ Re-scored (must-items, k=10, cases 1+3+4 = 21): baseline 2, routed 11, routed_re
 - Expand: the AML guideline (354k chars) is far over the 25k cap.
 
 **Implication for the two-stage design:** a fine-stage reranker cannot recover what the coarse stage never retrieved. For long guidelines the coarse stage itself needs routing first — by regulator (an SFC-licensed firm → drop HKMA bank documents) and by chapter heading (CDD questions → Chapter 4) — before BM25.
+
+## 2026-12-02 · Case 4 real report on the default (`routed_sections_rerank`)
+
+Output: `outputs/report_case4_hkubs_gateway_20261202_204703.md`. Gateway: 1 call (report write; rewrite, sections and rerank were cached).
+
+**Citation check:** 16 citations, 13 unique, **0 fabricated, 0 wrong-regulator** (HKMA AML-2 never appeared). All 10 evidence chunks are SFC AML Guideline.
+**Must-items raised in the report:** 5/6 — beneficial owners (4.3), CDD failure → do not open (4.17.1, incl. "assess an STR", which 4.17.1 does say), grey list → 4.13 (not 4.14: trap passed), high-risk special requirements (4.9), third-party deposits (11.3/11.5). Missing: PEP definition 4.11.7/4.11.8.
+
+**The important finding: a retrieval miss became a reasoning error.** Without 4.11.7 in the evidence, the model declared the owner "明确属于非香港PEP" because the *brother* is a deputy minister, and ranked full PEP EDD (4.11.12-13) as a 🔴 must. Under 4.11.7 siblings are not family members; PEP measures are only *conditional* (close-associate test 4.11.8). Every citation was real — the error is in what the cited text was applied to, which a citation checker cannot catch. It only half-hedged in the missing-facts list ("确认是否属于非香港PEP").
+
+Why it matters: "No Citation, No Claim" stops invented sources, not wrong applicability. Two fixes, not yet done: (1) retrieval — get 4.11.7 into the evidence whenever 4.11.12 is retrieved (definition-before-obligation); (2) answer-level evaluation — check each 🔴 claim's applicability, not just that its ID exists. This is a strong case for the rules ("certain pool") idea: "is this person a PEP family member" is a closed list, a rule can decide it.
+
+Practical outcome for the demo: the bottom line is still right (CDD cannot be completed → do not open the account), but case 4 should not be shown as flawless until the PEP point is fixed.
