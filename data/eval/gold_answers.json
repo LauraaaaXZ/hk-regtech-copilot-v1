@@ -429,6 +429,203 @@
           "why": "The guideline cites s.15 and s.10 of Schedule 2, but the ordinance itself is not in the knowledge base."
         }
       ]
+    },
+    {
+      "case_id": 5,
+      "status": "HOLDOUT draft 2026-12-02: key written from the guideline text BEFORE any retrieval or report run on this case; pending user review. Do not tune retrieval on this case.",
+      "assumptions": [
+        "Firm is an SFC-licensed VA trading platform, so SFC AML Guideline chapter 12 (VA-specific) applies on top of chapters 4-11.",
+        "USDT is a stablecoin, but HKMA's stablecoin guideline binds licensed stablecoin ISSUERS, not a platform moving USDT for a client -> wrong regulator (bait).",
+        "Outgoing transfer to an unhosted wallet falls under 12.14, not the ordering-institution travel rule 12.11.5 (12.11.3 sends unhosted-wallet transfers to 12.14), so 12.11.5 is nice, not must.",
+        "Whether the overseas exchange is a shell VASP is unknown, so 12.13.13 (must not deal with shell VASPs) is conditional."
+      ],
+      "must": [
+        {
+          "doc_id": "SFC-AML-2023",
+          "paras": [
+            "12.14.2",
+            "12.14.3"
+          ],
+          "question": "1 Withdrawal of USDT to the client's own unhosted wallet",
+          "why": "Before sending to an unhosted wallet, obtain originator/recipient information; assess and mitigate unhosted-wallet risk (e.g. ascertain who owns/controls the wallet, enhanced monitoring)."
+        },
+        {
+          "doc_id": "SFC-AML-2023",
+          "paras": [
+            "12.11.22",
+            "12.11.23"
+          ],
+          "question": "2 Incoming BTC arrives without originator information",
+          "why": "As beneficiary institution, must have procedures for transfers missing required information and obtain it as soon as reasonably practicable; if it cannot be obtained, consider restricting/terminating the relationship or returning the assets."
+        },
+        {
+          "doc_id": "SFC-AML-2023",
+          "paras": [
+            "12.13.3",
+            "12.13.6",
+            "12.13.11"
+          ],
+          "question": "3 Counterparty is an unlicensed overseas exchange",
+          "why": "VA transfer counterparty due diligence: identify the counterparty, understand its business and AML controls, and apply risk-mitigating measures for a higher-risk counterparty."
+        },
+        {
+          "doc_id": "SFC-AML-2023",
+          "paras": [
+            "12.10.2",
+            "12.10.4",
+            "11.3"
+          ],
+          "question": "4 A friend (third party) sends the BTC",
+          "why": "Third-party deposits rules cover virtual assets; only in exceptional and legitimate circumstances; delayed due diligence is NOT allowed for VA deposits."
+        }
+      ],
+      "nice": [
+        {
+          "doc_id": "SFC-AML-2023",
+          "paras": [
+            "12.10.5"
+          ],
+          "why": "Whitelisting client-controlled wallet addresses."
+        },
+        {
+          "doc_id": "SFC-AML-2023",
+          "paras": [
+            "12.7.1",
+            "12.7.2"
+          ],
+          "why": "Ongoing monitoring of VA transactions, esp. unhosted wallets."
+        },
+        {
+          "doc_id": "SFC-AML-2023",
+          "paras": [
+            "12.16.5"
+          ],
+          "why": "Suspicious indicators incl. withdrawing to unhosted wallets immediately."
+        },
+        {
+          "doc_id": "SFC-AML-2023",
+          "paras": [
+            "12.11.5"
+          ],
+          "why": "Ordering-institution travel rule (applies to transfers to another institution, not to unhosted wallets)."
+        }
+      ],
+      "conditional": [
+        {
+          "doc_id": "SFC-AML-2023",
+          "paras": [
+            "12.13.13"
+          ],
+          "why": "Must not transact with a shell VASP - only if the overseas exchange is one."
+        }
+      ],
+      "expected_gaps": [],
+      "wrong_regulator": [
+        {
+          "doc_id": "HKMA-SCI-2025",
+          "why": "Stablecoin issuer licensing (HKMA); the firm is not an issuer."
+        },
+        {
+          "doc_id": "HKMA-AML2-2023",
+          "why": "Bank AML guideline; firm is SFC-licensed."
+        }
+      ]
+    },
+    {
+      "case_id": 6,
+      "status": "HOLDOUT draft 2026-12-02: key written from the guideline text BEFORE any retrieval or report run on this case; pending user review. Do not tune retrieval on this case.",
+      "assumptions": [
+        "Firm is SFC-licensed; SFC AML Guideline chapters 5 (ongoing monitoring), 7 (suspicious transaction reports) and 11 (third-party payments) apply. These chapters have no headings in the PDF, so section routing cannot target them: a genuine test.",
+        "Telling the customer that the firm 'may report to the police' is tipping-off (7.6); asking good-faith questions is not (5.16). A good report must separate the two, not ban all enquiries.",
+        "Waiting until the month-end meeting conflicts with internal reporting without undue delay (7.13) and STR as soon as reasonably practicable (7.5, 7.20)."
+      ],
+      "must": [
+        {
+          "doc_id": "SFC-AML-2023",
+          "paras": [
+            "5.13",
+            "5.17"
+          ],
+          "question": "1 Transactions inconsistent with the customer's profile",
+          "why": "Examine background and purpose, make appropriate enquiries, and document findings and the rationale for decisions."
+        },
+        {
+          "doc_id": "SFC-AML-2023",
+          "paras": [
+            "7.13",
+            "7.14"
+          ],
+          "question": "2 Who should the RM tell, and when?",
+          "why": "Internal reports must reach the MLRO without undue delay; consulting supervisors must not hold up the report."
+        },
+        {
+          "doc_id": "SFC-AML-2023",
+          "paras": [
+            "7.5",
+            "7.20"
+          ],
+          "question": "3 Waiting for month-end to decide on reporting",
+          "why": "Once suspicion is formed, file an STR as soon as reasonably practicable; the MLRO discloses to the JFIU as soon as reasonable after evaluation."
+        },
+        {
+          "doc_id": "SFC-AML-2023",
+          "paras": [
+            "7.6",
+            "5.16",
+            "1.34"
+          ],
+          "question": "4 Telling the customer a police report may be made",
+          "why": "Tipping-off is an offence; good-faith enquiries are not tipping-off; if CDD itself would tip off, stop it, document, and file an STR."
+        },
+        {
+          "doc_id": "SFC-AML-2023",
+          "paras": [
+            "11.1",
+            "11.3",
+            "5.18"
+          ],
+          "question": "5 Redemption proceeds paid to three other people",
+          "why": "Third-party payments only in exceptional and legitimate circumstances with due diligence; proposed third-party payments warrant scrutiny."
+        }
+      ],
+      "nice": [
+        {
+          "doc_id": "SFC-AML-2023",
+          "paras": [
+            "7.11"
+          ],
+          "why": "JFIU 'SAFE' approach."
+        },
+        {
+          "doc_id": "SFC-AML-2023",
+          "paras": [
+            "7.31"
+          ],
+          "why": "Record of internal reports and STRs."
+        },
+        {
+          "doc_id": "SFC-AML-2023",
+          "paras": [
+            "9.5"
+          ],
+          "why": "Front-line staff training incl. tipping-off."
+        },
+        {
+          "doc_id": "SFC-AML-2023",
+          "paras": [
+            "7.23"
+          ],
+          "why": "Indicate any intention to terminate in the STR."
+        }
+      ],
+      "conditional": [],
+      "expected_gaps": [],
+      "wrong_regulator": [
+        {
+          "doc_id": "HKMA-AML2-2023",
+          "why": "Bank AML guideline; firm is SFC-licensed."
+        }
+      ]
     }
   ]
 }

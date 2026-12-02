@@ -246,3 +246,18 @@ Output: `outputs/report_case4_hkubs_gateway_20261202_204703.md`. Gateway: 1 call
 Why it matters: "No Citation, No Claim" stops invented sources, not wrong applicability. Two fixes, not yet done: (1) retrieval — get 4.11.7 into the evidence whenever 4.11.12 is retrieved (definition-before-obligation); (2) answer-level evaluation — check each 🔴 claim's applicability, not just that its ID exists. This is a strong case for the rules ("certain pool") idea: "is this person a PEP family member" is a closed list, a rule can decide it.
 
 Practical outcome for the demo: the bottom line is still right (CDD cannot be completed → do not open the account), but case 4 should not be shown as flawless until the PEP point is fixed.
+
+## 2026-12-02 · Fix A (prompt applicability rule) — partial
+
+Added hard rule 5 to `prompts/compliance_system.md`: an obligation tied to a status (PEP, high-risk jurisdiction, PI, retail) may be stated as certain only if the evidence contains that status's *definition* and it matches; otherwise write "待确认适用：若 X 属实，则须……", never 🔴, and move the deciding fact to Missing Facts.
+Case 4 re-run (`outputs/report_case4_hkubs_gateway_20261202_213309.md`, 1 gateway call): 7 citations, 0 fabricated, 0 wrong-regulator.
+- Better: the PEP row now reads conditionally ("若是…则须…") and PEP status became Missing Fact #1.
+- Not fixed: the row is still 🔴 (the rule said it must not be), and the reasoning is still off — it asks whether the *brother* is a PEP (he obviously is) instead of whether the *owner* is his family member/close associate. Without 4.11.7 in the evidence, the model can hedge but cannot reason correctly.
+- Side effect: fewer citations (16 → 7), each red line still cited. One run only; LLM variance not measured.
+Conclusion: a prompt rule makes the model more cautious, not more correct. The real fix needs the definition in the evidence (retrieval fix B) or a rule that decides it (certain pool). Decision deferred until the holdout cases show whether this is a pattern.
+
+## 2026-12-02 · Holdout cases 5 and 6 (drafted, not yet run)
+
+Purpose: check whether the 18/21 is overfitted to cases 1, 3 and 4. Answer keys were written from the guideline text and committed *before* any retrieval or report run on these cases; no tuning on them afterwards.
+- Case 5: SFC-licensed VA platform — USDT to an unhosted wallet, BTC from an unlicensed overseas exchange sent by a friend without originator info. Tests AML chapter 12 (never touched in tuning). Traps: HKMA stablecoin guideline (issuer rules) is the wrong regulator; 12.11.5 is the wrong travel-rule paragraph for unhosted wallets.
+- Case 6: SFC-licensed asset manager — structured redemptions to three third parties; RM wants to warn the client and wait until month-end. Tests chapters 5/7/11, which have no headings (section routing can't help). Trap: good-faith enquiries are not tipping-off (5.16), warning about a police report is (7.6).
