@@ -261,3 +261,28 @@ Conclusion: a prompt rule makes the model more cautious, not more correct. The r
 Purpose: check whether the 18/21 is overfitted to cases 1, 3 and 4. Answer keys were written from the guideline text and committed *before* any retrieval or report run on these cases; no tuning on them afterwards.
 - Case 5: SFC-licensed VA platform — USDT to an unhosted wallet, BTC from an unlicensed overseas exchange sent by a friend without originator info. Tests AML chapter 12 (never touched in tuning). Traps: HKMA stablecoin guideline (issuer rules) is the wrong regulator; 12.11.5 is the wrong travel-rule paragraph for unhosted wallets.
 - Case 6: SFC-licensed asset manager — structured redemptions to three third parties; RM wants to warn the client and wait until month-end. Tests chapters 5/7/11, which have no headings (section routing can't help). Trap: good-faith enquiries are not tipping-off (5.16), warning about a police report is (7.6).
+
+## 2026-12-02 · Holdout results (cases 5 and 6) — the honest number
+
+Keys reviewed by user before the run ("Keys OK"); nothing tuned afterwards. Gateway: ~10 calls (eval: 2 rewrites, 2 section picks, 4 reranks; 2 reports).
+
+**Retrieval, must-items at k=10 (default = hroute_add+rerank):**
+| | baseline | routed | rerank | default |
+|---|---|---|---|---|
+| Case 5 (VA, 4) | 0 | 1 | 1 | 1 |
+| Case 6 (STR, 5) | 0 | 3 | 3 | 3 |
+| **Holdout 9** | 0 | 4 | 4 | **4/9 (44%)** |
+| Tuned cases 1+3+4 (21) | 2 | 11 | 13 | **18/21 (86%)** |
+
+The gap 86% → 44% is the overfitting signal the holdout was meant to catch. The pipeline beats baseline everywhere (0 → 4), but rerank and section routing added nothing on new cases.
+
+**Why (diagnosed from caches, no extra calls):**
+- Near misses: case 5 got 12.11.24 (key wants 12.11.22-23) and 12.13.10 (key wants 12.13.3/6/11) — right section, neighbouring paragraph. Strict scoring counts these as misses; I did not relax the frozen key.
+- Query rewrite drifts to a fixed checklist: 2 of 8 queries per case were about "professional investor classification" and licensing, irrelevant here.
+- Case 5's third-party angle (a friend sends the BTC) never became a query, so 12.10 was never searched.
+- Case 6: chapters 5/7 have no headings, so section routing picked VA sections (12.16, 12.10) for a fund manager that does no VA business — noise the reranker had to filter.
+
+**Reports (answer-level, read by hand):** both 0 fabricated, 0 wrong-regulator (HKMA stablecoin bait passed in case 5).
+- Case 6 is strong: tipping-off 🔴, STR not at month-end 🔴, third-party payments 🔴, MLRO internal report, red-flag investigation — all 5 issues raised in substance (two via neighbouring paragraphs). The 5.16 trap was handled honestly: without 5.16 in evidence it marked "can the RM ask questions without tipping off" as not covered instead of guessing.
+- Case 5 is weaker: unhosted-wallet duties correct (12.14.2/12.14.3), missing originator info handled via 12.11.24. But it applied the ordering-institution HK$8,000 threshold (12.11.15) to the unhosted-wallet withdrawal — the trap in the key — and called it "8,000 美元" (the guideline's $ is HKD). It did not flag the friend's BTC as a third-party deposit.
+- Lesson: strict paragraph recall understates report quality (the model reasons well from neighbouring paragraphs), but the failures that remain are applicability errors again — same pattern as case 4's PEP point.
