@@ -59,3 +59,10 @@ hk-regtech-copilot-v1/
 1. **前 20 秒（痛点）**：展示一个真实业务场景（如“代币化美债基金拟面向 PI 及零售销售 + 内部用 LLM 做尽调”）。
 2. **中间 40 秒（核心差异）**：点击生成，重点指给对方看两件事——**① 每条红线强制附带 `[Chunk ID | 机构 | 文件-页码]` 原文溯源**；**② 知识库未覆盖项明确拒答，不编造法条**。
 3. **后 30 秒（合规官视角）**：展示“缺失信息与待反问业务方清单（Missing Facts）”，说明这不只是套壳问答，而是按真实 Compliance Officer 工作流设计的初筛工具。
+
+---
+
+## Authorship, Data Sources & Disclaimer
+- **Original Prototype**: Built as an independent, original Proof-of-Concept prototype (developed with AI-assisted coding); problem framing, regulatory mapping, bilingual retrieval design, citation verification rules, and evaluation cases were designed and tested by the author.
+- **Data Sources**: Built strictly on publicly available regulatory circulars and guidelines issued by the Hong Kong Monetary Authority (HKMA) and the Securities and Futures Commission (SFC), with inline citations to official source documents.
+- **Disclaimer**: For technical demonstration and educational purposes only. Outputs do not constitute legal, regulatory, or compliance advice.
