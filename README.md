@@ -1,64 +1,129 @@
-# HK RegTech Copilot V1 — 香港跨境金融 / RWA 合规条文 AI 核查助手
+# HK RegTech Copilot — citation-grounded compliance pre-screening for Hong Kong
 
-> **定位**：面向香港 RegTech / RWA / 跨境金融科技场景的 **可溯源、防幻觉合规初筛 V1 Demo**。  
-> **设计原则**：`No Citation, No Claim`（无原文条款出处不输出）、零硬编码路径（整包文件夹可随时移交或上传 GitHub）、零重型依赖（Python 3.13 + `pymupdf` + `requests` 开箱即跑）。
+A compliance officer's first-pass screening assistant for Hong Kong financial services. Describe a business scenario (in Chinese or English); it retrieves the relevant paragraphs from official HKMA / SFC documents and writes a screening report in which **every red line carries an inline citation to the official paragraph** — or says plainly that the knowledge base does not cover it.
+
+Design principle: **No Citation, No Claim.**
+
+> Prototype for demonstration and learning. Not legal or compliance advice.
 
 ---
 
-## 目录结构（完全自包含，可整包迁移）
+## What a report looks like
 
-```text
-hk-regtech-copilot-v1/
-├── README.md                  # 项目说明、工作流与 90 秒演示指南
-├── HANDOFF.md                 # 移交记录、状态清单与待替换官方 PDF 清单
-├── requirements.txt           # 极简依赖（核心 0 新增安装，UI 可选 streamlit）
-├── app.py                     # Streamlit 单页交互 Demo（可选安装 streamlit 后运行）
-├── prompts/
-│   ├── compliance_system.md   # 防幻觉、强制溯源 System Prompt
-│   └── compliance_user.md     # 动态拼装条款与场景的 User Prompt 模板
-├── data/
-│   ├── manifest.json          # 监管文件元数据台账（机构/文号/日期/URL）
-│   ├── test_cases.json        # 3 个预设高频香港金融合规测试场景
-│   ├── raw_docs/              # 放入公开 HKMA/SFC PDF 或 .md/.txt 原文
-│   └── processed/             # 自动生成的 chunks.json（带条款级元数据）
-├── src/
-│   ├── ingest.py              # PDF/MD 切块与元数据绑定脚本
-│   ├── retriever.py           # 纯 Python 中英双语 BM25 条款检索器
-│   ├── analyzer.py            # 检索 + Prompt 拼装 + 多后端调用（dry_run / ollama / openai_compat）
-│   └── cli_demo.py            # 零依赖命令行演示与报告导出工具
-└── outputs/                   # 自动保存的合规初筛报告 (.md)
+For each scenario the report has four parts, modelled on a compliance officer's workflow:
+
+1. **Classification & regulatory triggers** — which regulator, which topics.
+2. **Red lines, ranked** — each row: risk level, requirement, impact on this scenario, citation `[Chunk ID | regulator | document – para]` plus a quoted line.
+3. **Missing facts** — the 3–5 questions the business side must answer before a conclusion is possible.
+4. **Coverage gaps & human review** — what the knowledge base cannot answer, and the next manual step.
+
+Example (case 6, an SFC-licensed asset manager whose relationship manager wants to warn a client about a possible police report and wait until month-end to decide): the report flags tipping-off as a criminal offence (AML Guideline 7.6), STR "as soon as reasonably practical" rather than at month-end (7.5, 7.20), and third-party payments (11.3) — and, lacking the paragraph on good-faith enquiries, marks "can the RM still ask questions?" as *not covered, needs human review* instead of guessing.
+
+---
+
+## Knowledge base (official text only)
+
+| Regulator | Documents |
+|---|---|
+| SFC | AML/CFT Guideline for LCs and SFC-licensed VASPs (2023, 211 pp); Code of Conduct (2026, 278 pp); circulars on tokenised products (23EC52, 26EC22) and GenAI for licensed corporations (24EC55 + appendix) |
+| HKMA | Guideline on AML/CFT for authorized institutions (2023); tokenised product distribution (2024); GenAI (2024); responsible AI (2026); stablecoin issuer guideline (2025) |
+
+839 chunks, cut at official paragraph numbers (e.g. `SFC-AML-2023#para4.11.7`) so a citation points at a paragraph a reviewer can open. Sources and dates are in `data/manifest.json`.
+
+⚠️ Case 2 (cross-border channels) still runs on an AI-written summary, not official text. It is excluded from evaluation and should not be used in a demo.
+
+---
+
+## How retrieval works
+
+```
+scenario ─► regulator routing ─► LLM query rewrite (8 queries) ─► bilingual BM25, RRF merge ─► top-24
+            (SFC firm → down-weight                                                                │
+             HKMA bank rules ×0.3)        LLM picks guideline sections from headings ─► +2 each ───┤
+                                                                                                    ▼
+                                                     LLM rerank (≤36 candidates, 600-char excerpts) ─► top-10
+                                                                                                    ▼
+                                                     report writer, prompt ≤30k chars, citations checked
+```
+
+- **Bilingual BM25** in pure Python: Chinese scenarios, English regulations; CJK bigrams plus a small CN→EN synonym table.
+- **Regulator routing** is deterministic keyword rules: who supervises the firm decides which rulebook applies (a broker is SFC, a bank is HKMA, even when the wording is near-identical).
+- **Section routing** uses the guideline's own headings, so long documents (the AML guideline is 354k characters) are searched by chapter, not as one bag of words.
+- Every LLM step falls back gracefully (rewrite fails → plain BM25; rerank fails → coarse order) and is cached.
+
+---
+
+## Evaluation — including where it fails
+
+Paragraph-level answer keys (`data/eval/gold_answers.json`) list, per case, the paragraphs a correct report **must** use, plus traps (wrong-regulator documents, look-alike paragraphs). Score = must-items with at least one paragraph retrieved in the top 10.
+
+| | Baseline BM25 | + rewrite & routing | + rerank | + section routing (default) |
+|---|---|---|---|---|
+| Cases 1, 3, 4 (used while tuning) | 2/21 | 11/21 | 13/21 | **18/21 (86%)** |
+| Cases 5, 6 (holdout, key frozen before first run) | 0/9 | 4/9 | 4/9 | **4/9 (44%)** |
+
+**The holdout gap is the honest number.** The later stages were tuned on cases 1, 3, 4 and did not transfer. Diagnosed causes: query rewriting drifts toward a fixed checklist (2 of 8 queries off-topic), some scenario facts never become queries, and chapters without headings defeat section routing. Several misses are *neighbouring paragraphs* in the right section, which strict scoring counts as misses.
+
+**Report-level checks (4 real reports, cases 3, 4, 5, 6; one run each, so run-to-run variance is not measured):**
+- **0 fabricated citations, 0 wrong-regulator citations.** Every cited ID was in the evidence passed to the model.
+- **The failure that remains is applicability, not invention.** Case 4: the beneficial owner's *brother* is a deputy minister; under AML Guideline 4.11.7 siblings are not PEP family members, but the definition paragraph was not retrieved and the model applied full PEP measures. Case 5: it applied the HK$8,000 travel-rule threshold meant for transfers between institutions to a self-custody-wallet withdrawal. A citation checker cannot catch this — the cited text is real, it is just applied to the wrong situation.
+- A prompt rule ("state a status-dependent obligation as certain only if the definition is in evidence") made the model more cautious but not more correct.
+
+Full decision log with numbers and tradeoffs: [`LEARNING_LOG.md`](LEARNING_LOG.md).
+
+---
+
+## Next steps
+
+1. **Rules for closed definitions (neuro-symbolic):** let the LLM extract facts (relationship = sibling), let a small rule table decide (sibling ∉ PEP family list). Targets exactly the applicability failures above.
+2. **Definition-before-obligation retrieval:** when an obligation paragraph is retrieved, pull in the paragraph that defines who it applies to.
+3. **Fix query-rewrite drift**, then re-test on *new* holdout cases (5 and 6 are no longer unseen once used for fixing).
+4. **Hybrid dense + BM25 retrieval** (RegNLP / ObliQA results suggest +10–15 points recall).
+5. **Answer-level evaluation:** score whether each red line is applied correctly, not only whether its paragraph was retrieved.
+
+---
+
+## Run it
+
+Python 3.13.
+
+```powershell
+pip install -r requirements.txt
+python src/ingest.py                                   # rebuild data/processed/chunks.json
+python src/cli_demo.py --case 6 --mode dry_run         # retrieval + prompt only, no LLM
+python src/eval_retrieval.py --k 10 --strategy baseline hroute_add+rerank   # recall table (LLM steps cached)
+```
+
+LLM backends (`--mode`): `hkubs_gateway` (the author's HKU Business School course gateway, needs its credentials), `ollama` (local, e.g. `qwen3:4b`), `openai_compat` (any OpenAI-compatible endpoint via `OPENAI_BASE_URL` / `OPENAI_API_KEY` in `.env`). Without an LLM, use `dry_run` or `--retrieval baseline`.
+
+Web UI:
+
+```powershell
+pip install streamlit
+streamlit run app.py
 ```
 
 ---
 
-## 推荐 4 步工作流（从 0 到 90 秒演示）
+## Project layout
 
-1. **Collect（收集公开语料）**：从 HKMA / SFC 官网下载 5–6 份公开 PDF 放入 `data/raw_docs/`，在 `data/manifest.json` 登记元数据。（*注：仓库已内置 3 份公开要点样本，第 0 天即可跑通全流程*）
-2. **Ingest（一键切块索引）**：
-   ```powershell
-   python src/ingest.py
-   ```
-3. **Evaluate（跑 3 个预设场景检验）**：
-   * 离线检索与 Prompt 校验（零模型依赖）：
-     ```powershell
-     python src/cli_demo.py --case 1 --mode dry_run
-     ```
-   * 使用本地免费 Ollama（默认 `qwen3:4b`，需本机已启动 Ollama）：
-     ```powershell
-     python src/cli_demo.py --case 1 --mode ollama --model qwen3:4b
-     ```
-4. **Ship（网页界面演示 + 录屏）**：
-   ```powershell
-   pip install streamlit
-   streamlit run app.py
-   ```
-
----
-
-## 90 秒向香港初创老板演示的话术节奏
-1. **前 20 秒（痛点）**：展示一个真实业务场景（如“代币化美债基金拟面向 PI 及零售销售 + 内部用 LLM 做尽调”）。
-2. **中间 40 秒（核心差异）**：点击生成，重点指给对方看两件事——**① 每条红线强制附带 `[Chunk ID | 机构 | 文件-页码]` 原文溯源**；**② 知识库未覆盖项明确拒答，不编造法条**。
-3. **后 30 秒（合规官视角）**：展示“缺失信息与待反问业务方清单（Missing Facts）”，说明这不只是套壳问答，而是按真实 Compliance Officer 工作流设计的初筛工具。
+```text
+app.py                      Streamlit single-page demo
+prompts/                    system prompt (citation + applicability rules) and user template
+data/manifest.json          document register: regulator, ref no., date, official URL
+data/raw_docs/              official PDFs / circular texts
+data/test_cases.json        6 scenarios (5 and 6 are holdout)
+data/eval/gold_answers.json paragraph-level answer keys; LLM-step caches
+src/ingest.py               paragraph-number chunking (TOC detection, hierarchical IDs)
+src/retriever.py            bilingual BM25
+src/routing.py              regulator routing rules
+src/query_rewrite.py        LLM query rewrite + RRF merge
+src/section_route.py        section routing from guideline headings
+src/rerank.py               LLM rerank
+src/analyzer.py             pipeline, prompt budget, backends
+src/cli_demo.py             CLI, saves reports to outputs/
+src/eval_retrieval.py       recall@k against the answer keys
+```
 
 ---
 
