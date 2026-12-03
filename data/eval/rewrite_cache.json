@@ -145,5 +145,39 @@
       "BVI investment holding company account opening documentary requirements HKMA supervisory policy manual",
       "Ultimate beneficial owner jurisdiction FATF grey list enhanced monitoring obligations SFC"
     ]
+  },
+  "e854dfa393e84980": {
+    "version": "v1",
+    "types": "",
+    "backend": "hkubs_gateway",
+    "model": "DeepSeek-V4-Flash",
+    "scenario": "我们是香港证监会持牌的虚拟资产交易平台（持牌法团）。一位已开户的个人客户今天提出两件事：（1）把 50 万 USDT 提",
+    "queries": [
+      "retail investor cold wallet withdrawal USDT regulatory requirements SFC",
+      "unlicensed overseas exchange inbound transfer BTC compliance obligations Hong Kong",
+      "virtual asset transaction counterparty due diligence unregulated exchange SFC",
+      "travel rule virtual asset transfer Hong Kong SFC requirements missing originator information",
+      "SFC licensing conditions virtual asset platform customer withdrawal to self-hosted wallet",
+      "HKMA SFC virtual asset custody risk assessment for unregulated source transfers",
+      "professional investor classification criteria Hong Kong virtual assets SFC",
+      "disclosure obligations virtual asset transaction source of funds Hong Kong"
+    ]
+  },
+  "3f1f5049d12961cf": {
+    "version": "v1",
+    "types": "",
+    "backend": "hkubs_gateway",
+    "model": "DeepSeek-V4-Flash",
+    "scenario": "我们是香港证监会持牌的资产管理公司（持牌法团）。一位开户五年的个人客户过去每年只认购一两次基金。最近两周他突然分 9 次",
+    "queries": [
+      "redemption just below HKD 120,000 structuring thresholds AML suspicious transaction reporting SFC",
+      "SFC Code of Conduct tipping-off prohibition client notification before filing STR",
+      "delay in filing suspicious transaction report to JFIU compliance officer obligations HKMA SFC",
+      "third party payment redemption proceeds to different named bank accounts anti-money laundering",
+      "frequent redemptions over short period unusual trading pattern retail investor AML red flag",
+      "professional investor classification and ongoing suitability obligations SFC Fund Manager Code",
+      "custody risk segregation of assets client money rules redemption proceeds disbursement to third parties",
+      "SFC licensing requirements outsourcing payment processing to unregulated third parties"
+    ]
   }
 }

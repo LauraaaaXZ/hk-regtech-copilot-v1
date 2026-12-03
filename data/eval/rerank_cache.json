@@ -196,5 +196,92 @@
     "invented": [],
     "model": "DeepSeek-V4-Flash",
     "scenario": "某香港证监会持牌券商拟为一家新客户开立机构证券账户。该客户为在英属维尔京群岛注册"
+  },
+  "c188e80510169953": {
+    "ids": [
+      "SFC-AML-2023#para12.14.2",
+      "SFC-AML-2023#para12.14.3",
+      "SFC-AML-2023#para12.11.15",
+      "SFC-AML-2023#para12.11.24",
+      "SFC-AML-2023#para12.16.2",
+      "SFC-AML-2023#para12.10.7",
+      "SFC-AML-2023#para12.10.6",
+      "SFC-AML-2023#para12.7.4",
+      "SFC-AML-2023#para12.1.9-12.1.11",
+      "SFC-AML-2023#para12.13.10",
+      "SFC-AML-2023#para12.13.11-12.13.12",
+      "SFC-AML-2023#para12.8-12.8.1",
+      "SFC-AML-2023#para12.16.5_part3",
+      "SFC-AML-2023#para12.15.2",
+      "SFC-AML-2023#para12.13-12.13.2"
+    ],
+    "invented": [],
+    "model": "DeepSeek-V4-Flash",
+    "scenario": "我们是香港证监会持牌的虚拟资产交易平台（持牌法团）。一位已开户的个人客户今天提出"
+  },
+  "a3b10cbd102ace9f": {
+    "ids": [
+      "SFC-AML-2023#para12.14.2",
+      "SFC-AML-2023#para12.11.15",
+      "SFC-AML-2023#para12.14.3",
+      "SFC-AML-2023#para12.11.24",
+      "SFC-AML-2023#para12.1.9-12.1.11",
+      "SFC-AML-2023#para12.16.2",
+      "SFC-AML-2023#para12.16.5_part3",
+      "SFC-AML-2023#para4.9-4.9.2",
+      "SFC-AML-2023#para4.17-4.17.1",
+      "SFC-AML-2023#para12.13.10",
+      "SFC-AML-2023#para12.13.11-12.13.12",
+      "SFC-AML-2023#para12.10.6",
+      "SFC-AML-2023#para12.10.7",
+      "SFC-AML-2023#para12.15.2",
+      "SFC-AML-2023#para12.11.3"
+    ],
+    "invented": [],
+    "model": "DeepSeek-V4-Flash",
+    "scenario": "我们是香港证监会持牌的虚拟资产交易平台（持牌法团）。一位已开户的个人客户今天提出"
+  },
+  "575c0285ba67e226": {
+    "ids": [
+      "SFC-AML-2023#para7.4-7.6",
+      "SFC-AML-2023#para7.20-7.22",
+      "SFC-AML-2023#para11.3",
+      "SFC-AML-2023#para11.5-11.6",
+      "SFC-AML-2023#para11.7-11.8",
+      "SFC-AML-2023#para12.16.5_part1",
+      "SFC-AML-2023#para7.11-7.12",
+      "SFC-AML-2023#para3.9-3.10",
+      "SFC-AML-2023#para7.7-7.8",
+      "SFC-AML-2023#para11.10",
+      "SFC-AML-2023#para11.11",
+      "SFC-AML-2023#para7.26-7.27",
+      "SFC-AML-2023#para7.28-7.30",
+      "SFC-AML-2023#P198-C1",
+      "SFC-AML-2023#para9.4"
+    ],
+    "invented": [],
+    "model": "DeepSeek-V4-Flash",
+    "scenario": "我们是香港证监会持牌的资产管理公司（持牌法团）。一位开户五年的个人客户过去每年只"
+  },
+  "3cd355349a23cece": {
+    "ids": [
+      "SFC-AML-2023#para7.4-7.6",
+      "SFC-AML-2023#para7.7-7.8",
+      "SFC-AML-2023#para7.20-7.22",
+      "SFC-AML-2023#para11.3",
+      "SFC-AML-2023#para11.5-11.6",
+      "SFC-AML-2023#para11.7-11.8",
+      "SFC-AML-2023#para12.16.5_part1",
+      "SFC-AML-2023#para7.11-7.12",
+      "SFC-AML-2023#para4.9-4.9.2",
+      "SFC-AML-2023#para4.17-4.17.1",
+      "SFC-AML-2023#para7.26-7.27",
+      "SFC-AML-2023#para7.28-7.30",
+      "SFC-AML-2023#para3.5-3.6",
+      "SFC-AML-2023#para9.4"
+    ],
+    "invented": [],
+    "model": "DeepSeek-V4-Flash",
+    "scenario": "我们是香港证监会持牌的资产管理公司（持牌法团）。一位开户五年的个人客户过去每年只"
   }
 }
