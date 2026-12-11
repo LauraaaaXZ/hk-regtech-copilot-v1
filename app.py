@@ -72,7 +72,11 @@ if not CHUNKS_PATH.exists():
     st.warning("尚未生成索引文件 `data/processed/chunks.json`，请点击左侧「重新索引」按钮。")
 
 cases = json.loads(TEST_CASES_PATH.read_text(encoding="utf-8"))
-case_labels = ["自定义场景"] + [f"案例 {c['id']}：{c['title']}" for c in cases]
+# Case 2 still runs on an AI-written summary (README): label it so nobody demos it unaware.
+case_labels = ["自定义场景"] + [
+    f"案例 {c['id']}：{c['title']}" + ("（⚠️ 语料为 AI 摘要，非官方原文）" if c["id"] == 2 else "")
+    for c in cases
+]
 chosen = st.selectbox("选择预设香港业务场景（或自定义输入）", options=case_labels, index=1)
 
 default_text = ""

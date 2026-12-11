@@ -267,7 +267,7 @@ def build_dry_run_report(
         lines.append("- 按标题选中的指引小节：" + "、".join(f"`{s}`" for s in info["sections"]))
     if "llm_picked" in info:
         lines.append(
-            f"- 精排：LLM 从 30 条候选中挑选并排序 {info['llm_picked']} 条"
+            f"- 精排：LLM 从粗排候选（默认策略最多 36 条）中挑选并排序 {info['llm_picked']} 条"
             f"（编造的 ID {len(info.get('invented_ids', []))} 个，已丢弃）"
         )
     if info.get("dropped_for_budget"):
@@ -333,11 +333,24 @@ def analyze_scenario(
             f"Unsupported mode: {mode}. Use dry_run | hkubs_gateway | ollama | openai_compat."
         )
 
+    # "No Citation, No Claim", enforced after generation: every cited ID must be in the
+    # evidence this report was given. Skipped in dry_run (its output IS the prompt).
+    citation_check = None
+    if mode != "dry_run":
+        from citations import check_citations, format_check
+
+        firm = info.get("firm_regulator")
+        other = {"SFC": "HKMA", "HKMA": "SFC"}.get(firm or "")
+        other_docs = {c["doc_id"] for c in retriever.chunks if other and c.get("regulator") == other}
+        citation_check = check_citations(report, chunks, other_docs)
+        report = report + "\n" + format_check(citation_check, firm)
+
     return {
         "scenario": scenario,
         "mode": mode,
         "model": used_model,
         "retrieved_chunks": chunks,
         "retrieval_info": info,
+        "citation_check": citation_check,
         "report_markdown": report,
     }

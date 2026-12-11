@@ -25,7 +25,7 @@ def load_test_cases() -> list[dict]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="HK RegTech Copilot V1 CLI Demo")
-    parser.add_argument("--case", type=int, default=1, help="Preset test case ID (1, 2, or 3)")
+    parser.add_argument("--case", type=int, default=1, help="Preset test case ID (1-6; case 2 runs on an AI-written summary, not official text)")
     parser.add_argument("--query", type=str, default="", help="Custom business scenario text")
     parser.add_argument(
         "--mode",
@@ -86,6 +86,12 @@ def main() -> None:
     )
     if info.get("fallback_reason"):
         print(f"     WARNING fallback: {info['fallback_reason']}")
+    cc = result.get("citation_check")
+    if cc:
+        print(
+            f"     Citations={cc['citations']} (unique {cc['unique']}) | "
+            f"Not in evidence={len(cc['fabricated'])} | Other-regulator={len(cc['wrong_regulator'])}"
+        )
     print("-" * 72)
     for c in result["retrieved_chunks"]:
         print(f"  - [{c['chunk_id']}] ({c['regulator']}, score={c.get('score', '-')}) {c['section_or_page']}")

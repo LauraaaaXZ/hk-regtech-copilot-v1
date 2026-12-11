@@ -17,6 +17,8 @@ For each scenario the report has four parts, modelled on a compliance officer's 
 3. **Missing facts** — the 3–5 questions the business side must answer before a conclusion is possible.
 4. **Coverage gaps & human review** — what the knowledge base cannot answer, and the next manual step.
 
+Full sample report: [`docs/examples/report_case6_holdout.md`](docs/examples/report_case6_holdout.md) (one run, copied unedited).
+
 Example (case 6, an SFC-licensed asset manager whose relationship manager wants to warn a client about a possible police report and wait until month-end to decide): the report flags tipping-off as a criminal offence (AML Guideline 7.6), STR "as soon as reasonably practical" rather than at month-end (7.5, 7.20), and third-party payments (11.3) — and, lacking the paragraph on good-faith enquiries, marks "can the RM still ask questions?" as *not covered, needs human review* instead of guessing.
 
 ---
@@ -43,13 +45,14 @@ scenario ─► regulator routing ─► LLM query rewrite (8 queries) ─► bi
                                                                                                     ▼
                                                      LLM rerank (≤36 candidates, 600-char excerpts) ─► top-10
                                                                                                     ▼
-                                                     report writer, prompt ≤30k chars, citations checked
+                                                     report writer, prompt ≤30k chars ─► citation IDs checked against evidence
 ```
 
 - **Bilingual BM25** in pure Python: Chinese scenarios, English regulations; CJK bigrams plus a small CN→EN synonym table.
 - **Regulator routing** is deterministic keyword rules: who supervises the firm decides which rulebook applies (a broker is SFC, a bank is HKMA, even when the wording is near-identical).
 - **Section routing** uses the guideline's own headings, so long documents (the AML guideline is 354k characters) are searched by chapter, not as one bag of words.
 - Every LLM step falls back gracefully (rewrite fails → plain BM25; rerank fails → coarse order) and is cached.
+- **Citation check after generation** (`src/citations.py`): every chunk ID the report cites must lie inside the evidence it was given; the report ends with a machine-generated count of citations, IDs outside the evidence, and citations of the other regulator's documents. It cannot tell whether a real paragraph was applied to the right situation.
 
 ---
 
@@ -64,7 +67,7 @@ Paragraph-level answer keys (`data/eval/gold_answers.json`) list, per case, the 
 
 **The holdout gap is the honest number.** The later stages were tuned on cases 1, 3, 4 and did not transfer. Diagnosed causes: query rewriting drifts toward a fixed checklist (2 of 8 queries off-topic), some scenario facts never become queries, and chapters without headings defeat section routing. Several misses are *neighbouring paragraphs* in the right section, which strict scoring counts as misses.
 
-**Report-level checks (4 real reports, cases 3, 4, 5, 6; one run each, so run-to-run variance is not measured):**
+**Report-level checks (4 real reports, cases 3, 4, 5, 6; one run each, so run-to-run variance is not measured; checked by script and by hand before the check was built into the pipeline):**
 - **0 fabricated citations, 0 wrong-regulator citations.** Every cited ID was in the evidence passed to the model.
 - **The failure that remains is applicability, not invention.** Case 4: the beneficial owner's *brother* is a deputy minister; under AML Guideline 4.11.7 siblings are not PEP family members, but the definition paragraph was not retrieved and the model applied full PEP measures. Case 5: it applied the HK$8,000 travel-rule threshold meant for transfers between institutions to a self-custody-wallet withdrawal. A citation checker cannot catch this — the cited text is real, it is just applied to the wrong situation.
 - A prompt rule ("state a status-dependent obligation as certain only if the definition is in evidence") made the model more cautious but not more correct.
@@ -89,12 +92,14 @@ Python 3.13.
 
 ```powershell
 pip install -r requirements.txt
+# for --mode hkubs_gateway only: pip install hkubs-genai
 python src/ingest.py                                   # rebuild data/processed/chunks.json
-python src/cli_demo.py --case 6 --mode dry_run         # retrieval + prompt only, no LLM
+python src/cli_demo.py --case 6 --mode dry_run         # retrieval + prompt, no report; LLM retrieval steps cached for cases 1-6
 python src/eval_retrieval.py --k 10 --strategy baseline hroute_add+rerank   # recall table (LLM steps cached)
+python -m pytest tests -q                              # offline: asserts 18/21 tuned, 4/9 holdout (no pytest? python tests/test_eval_regression.py)
 ```
 
-LLM backends (`--mode`): `hkubs_gateway` (the author's HKU Business School course gateway, needs its credentials), `ollama` (local, e.g. `qwen3:4b`), `openai_compat` (any OpenAI-compatible endpoint via `OPENAI_BASE_URL` / `OPENAI_API_KEY` in `.env`). Without an LLM, use `dry_run` or `--retrieval baseline`.
+LLM backends (`--mode`): `hkubs_gateway` (the author's HKU Business School course gateway, needs its credentials), `ollama` (local, e.g. `qwen3:4b`), `openai_compat` (any OpenAI-compatible endpoint via `OPENAI_BASE_URL` / `OPENAI_API_KEY` in `.env`). `dry_run` writes no report, but for a **new** scenario the default retrieval still calls the gateway (query rewrite, section pick, rerank); with no key it falls back to plain BM25 and says so. For zero LLM calls on any scenario, add `--retrieval baseline`.
 
 Web UI:
 
@@ -121,8 +126,11 @@ src/query_rewrite.py        LLM query rewrite + RRF merge
 src/section_route.py        section routing from guideline headings
 src/rerank.py               LLM rerank
 src/analyzer.py             pipeline, prompt budget, backends
+src/citations.py            post-generation citation check
 src/cli_demo.py             CLI, saves reports to outputs/
 src/eval_retrieval.py       recall@k against the answer keys
+tests/                      offline regression test for the README numbers
+docs/examples/              sample report (case 6)
 ```
 
 ---

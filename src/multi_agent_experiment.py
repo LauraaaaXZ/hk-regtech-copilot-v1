@@ -20,7 +20,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import sys
 from pathlib import Path
 
@@ -29,7 +28,7 @@ BASE_DIR = SRC_DIR.parent
 sys.path.insert(0, str(SRC_DIR))
 
 from analyzer import call_hkubs_gateway, load_prompts  # noqa: E402
-from eval_retrieval import covered, span_of_chunk  # noqa: E402
+from citations import check_citations, cited_spans, expand_citations  # noqa: E402,F401
 from perspectives import PERSPECTIVES, single_call_queries  # noqa: E402
 from query_rewrite import multi_query_search  # noqa: E402
 from retriever import BilingualBM25Retriever, expand_to_documents, format_chunks_for_prompt  # noqa: E402
@@ -136,61 +135,7 @@ def run_multi(scenario: str, evidence: str) -> tuple[str, int, dict]:
     return report, 2 + len(teams), {"scope": scope, "teams": teams}
 
 
-CITE_RE = re.compile(
-    r"[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+#"
-    r"(?:para[\d.]+(?:-[\d.]+)?(?:_part\d+)?|P\d+-C\d+|S\d+|footnotes)"
-)
-
-
-# "[SFC-24EC55#para26, 30]" or "#para14-15, 18": extra paragraphs after a comma belong
-# to the same document. Without this, multi-paragraph citations were under-counted.
-_CITE_LIST_RE = re.compile(
-    r"([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+)#para([\d.]+(?:-[\d.]+)?)(?:\([a-z]+\))?"
-    r"((?:\s*[,，、]\s*[\d.]+(?:-[\d.]+)?(?:\([a-z]+\))?)+)"
-)
-
-
-def expand_citations(report: str) -> list[str]:
-    """All cited chunk-style IDs, with comma-listed paragraphs expanded."""
-    cited = CITE_RE.findall(report)
-    for doc, _first, rest in _CITE_LIST_RE.findall(report):
-        for extra in re.split(r"\s*[,，、]\s*", rest.strip(" ,，、")):
-            extra = re.sub(r"\([a-z]+\)$", "", extra)  # "26(c)" -> "26"
-            if extra:
-                cited.append(f"{doc}#para{extra}")
-    return cited
-
-
-def cited_spans(report: str) -> list:
-    return [s for s in (span_of_chunk(c) for c in expand_citations(report)) if s]
-
-
-def check_citations(report: str, chunks: list[dict], wrong_docs: set[str]) -> dict:
-    """A citation is valid if both ends of the range it names fall inside the evidence
-    (the model may cite para15 of chunk para14-16)."""
-    ev_ids = {c["chunk_id"] for c in chunks}
-    ev_spans = [s for s in (span_of_chunk(c["chunk_id"]) for c in chunks) if s]
-    cited = expand_citations(report)
-    fabricated, wrong_reg = [], []
-    for cid in cited:
-        sp = span_of_chunk(cid)
-        if sp:
-            doc, kind, lo, hi = sp
-            ok = covered((doc, kind, lo), ev_spans) and covered((doc, kind, hi), ev_spans)
-        else:
-            ok = cid in ev_ids
-        if not ok:
-            fabricated.append(cid)
-        if cid.split("#")[0] in wrong_docs:
-            wrong_reg.append(cid)
-    return {
-        "citations": len(cited),
-        "unique": len(set(cited)),
-        "fabricated": sorted(set(fabricated)),
-        "wrong_regulator": sorted(set(wrong_reg)),
-        "gaps_flagged": report.count("未覆盖"),
-        "chars": len(report),
-    }
+# Citation checking moved to citations.py (re-exported here for model_bakeoff.py).
 
 
 def main() -> None:
