@@ -62,6 +62,7 @@
 ---
 
 ## 4. 变更日志（Log）
+- `2026-12-13`：分支 `exp/applicability-guard`（未合并）：确定性适用性检查 `src/applicability_rules.py`（R1 PEP 家属 / R2 自托管钱包 / R3 转账角色 / R4 币种），接入报告流程（仅提示）；历史报告 4/4 命中、0 误报（样本内）；57 个新测试。见 `MORNING_BRIEF_APPLICABILITY.md`。（Claude Code，Opus 5.5，夜间自主实验）
 - `2026-12-12`：收尾：引用核验接入 `analyze_scenario()`（代码从 `multi_agent_experiment.py` 移到 `src/citations.py`）；离线回归测试；case 6 报告样例；README / HANDOFF / requirements / CLI 帮助 / dry-run 文案 / Streamlit case 2 标注修正。（Claude Code，Opus 5.5）
 - `2026-12-10`：加入跨模型交接规则（`AGENTS.md` / `CLAUDE.md` / `GEMINI.md`）与第 0 节交接快照。（Claude Code）【12/12 注：这三个文件不在本仓库，也不在上级文件夹 `D:\antigravity-playbook\`，可能建在别处或未保存】
 - `2026-12-03`：留出 case 5–6：检索 4/9（调好的 case 为 18/21），报告虚构引用 0；缓存 case 5–6 的 LLM 步骤使评估可离线复现；README 改写为作品集版本；加 LICENSE。（由 git 记录补登）

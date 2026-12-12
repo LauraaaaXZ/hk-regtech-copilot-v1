@@ -342,8 +342,23 @@ def analyze_scenario(
         firm = info.get("firm_regulator")
         other = {"SFC": "HKMA", "HKMA": "SFC"}.get(firm or "")
         other_docs = {c["doc_id"] for c in retriever.chunks if other and c.get("regulator") == other}
-        citation_check = check_citations(report, chunks, other_docs)
+        model_text = report  # checks read the model output only, not blocks we append
+        citation_check = check_citations(model_text, chunks, other_docs)
         report = report + "\n" + format_check(citation_check, firm)
+
+        # Applicability guard (applicability_rules.py): a cited paragraph can be real and
+        # still be applied to the wrong situation. Advisory only; a bug here must never
+        # cost the user the report, so failures are reported instead of raised.
+        try:
+            from applicability_rules import check_applicability, format_applicability
+
+            info["applicability_warnings"] = check_applicability(
+                scenario, model_text, {c["chunk_id"] for c in chunks}
+            )
+            report = report + "\n" + format_applicability(info["applicability_warnings"])
+        except Exception as exc:  # noqa: BLE001
+            info["applicability_error"] = f"{type(exc).__name__}: {str(exc)[:200]}"
+            report = report + f"\n\n> ⚠️ 适用性检查未能运行：`{info['applicability_error']}`"
 
     return {
         "scenario": scenario,
