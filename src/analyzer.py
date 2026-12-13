@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import os
+from contextlib import contextmanager
+from contextvars import ContextVar
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
 import requests
 
@@ -19,6 +21,25 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SYSTEM_PROMPT_PATH = BASE_DIR / "prompts" / "compliance_system.md"
 USER_PROMPT_PATH = BASE_DIR / "prompts" / "compliance_user.md"
 DOTENV_PATH = BASE_DIR / ".env"
+
+# Offline switch for the retrieval helpers (query rewrite, section routing, rerank). They
+# read their caches first and only call the gateway on a cache miss; when this is set,
+# a miss raises instead, and retrieve() records the fallback. A ContextVar (not an env
+# var) so one Streamlit session going offline cannot affect another thread.
+_GATEWAY_BLOCKED: ContextVar[bool] = ContextVar("gateway_blocked", default=False)
+
+
+class GatewayBlocked(RuntimeError):
+    """Raised instead of a gateway call while offline retrieval is on."""
+
+
+@contextmanager
+def gateway_blocked(active: bool = True) -> Iterator[None]:
+    token = _GATEWAY_BLOCKED.set(active)
+    try:
+        yield
+    finally:
+        _GATEWAY_BLOCKED.reset(token)
 
 
 def load_dotenv_if_present(path: Path = DOTENV_PATH) -> None:
@@ -49,6 +70,8 @@ def call_hkubs_gateway(
     max_tokens: int = 2000,
 ) -> tuple[str, str]:
     """Call HKU Business School MSc GenAI Gateway via official `hkubs-genai` SDK."""
+    if _GATEWAY_BLOCKED.get():
+        raise GatewayBlocked("offline retrieval: cache miss, gateway call blocked")
     load_dotenv_if_present()
     api_key = os.getenv("HKU_GATEWAY_API_KEY", "").strip()
     if not api_key or api_key == "hku_live_your_key_here":
@@ -307,9 +330,16 @@ def analyze_scenario(
     model: str = "",
     regulator_filter: list[str] | None = None,
     retrieval: str = "routed_sections_rerank",
+    offline_retrieval: bool = False,
 ) -> dict[str, Any]:
+    """offline_retrieval=True: retrieval helpers use their caches only, never the gateway
+    (preset cases hit the cache and get the full pipeline; a new scenario degrades to
+    routed single-query BM25, with the reason in retrieval_info). Report generation in
+    a live mode is unaffected."""
     retriever = BilingualBM25Retriever.from_disk()
-    chunks, info = retrieve(retriever, scenario, top_k, regulator_filter, strategy=retrieval)
+    with gateway_blocked(offline_retrieval):
+        chunks, info = retrieve(retriever, scenario, top_k, regulator_filter, strategy=retrieval)
+    info["offline_retrieval"] = offline_retrieval
     system_prompt, user_template = load_prompts()
     chunks, user_prompt, dropped = fit_to_budget(
         chunks, system_prompt, user_template, scenario, MAX_PROMPT_CHARS.get(mode)

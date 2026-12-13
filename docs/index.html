@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HK RegTech Copilot — Why Generic AI Fails Hong Kong AML</title>
+<style>
+:root{
+  --bg:#060911;--card:#0c1220;--card2:#10192c;--line:rgba(148,163,184,.16);
+  --ink:#f8fafc;--ink2:#cbd5e1;--mute:#8494ad;
+  --red:#f87171;--red-bg:rgba(239,68,68,.07);--red-bd:rgba(248,113,113,.28);
+  --cyan:#38bdf8;--emerald:#34d399;--hero-bg:rgba(14,165,233,.07);--hero-bd:rgba(56,189,248,.38);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;color:var(--ink);
+  font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:
+    radial-gradient(900px 420px at 72% -10%, rgba(56,189,248,.14), transparent 60%),
+    radial-gradient(700px 360px at 22% 10%, rgba(239,68,68,.07), transparent 55%),
+    var(--bg);
+  -webkit-font-smoothing:antialiased;
+}
+.shell{max-width:1120px;margin:0 auto;padding:20px 28px 34px}
+
+/* Slim Top Nav */
+nav{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:26px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:14.5px;letter-spacing:-.2px}
+.logo-dot{width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,#38bdf8,#34d399);box-shadow:0 0 12px rgba(56,189,248,.7)}
+.nav-right{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.proof{font-size:12px;color:var(--mute);letter-spacing:.1px}
+.proof b{color:#e2e8f0;font-weight:600}
+.lang{background:rgba(255,255,255,.06);border:1px solid var(--line);color:#e2e8f0;padding:5px 11px;border-radius:8px;font:12px inherit;font-weight:600;cursor:pointer;transition:.15s}
+.lang:hover{background:rgba(255,255,255,.12);color:#fff}
+
+/* Keynote Headline */
+.hero{text-align:center;max-width:740px;margin:0 auto 24px}
+.hero h1{margin:0;font-size:36px;line-height:1.14;letter-spacing:-.9px;font-weight:750;background:linear-gradient(180deg,#ffffff 30%,#94a3b8 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{margin:10px 0 0;font-size:15px;color:var(--mute)}
+
+/* Case Switcher */
+.switch-row{display:flex;justify-content:center;align-items:center;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.pill{
+  background:rgba(15,23,42,.7);border:1px solid var(--line);color:var(--ink2);
+  padding:8px 16px;border-radius:999px;font:13px/1.2 inherit;font-weight:600;
+  cursor:pointer;transition:all .18s ease;
+}
+.pill:hover{border-color:rgba(148,163,184,.45);color:#fff}
+.pill.on{background:#f8fafc;color:#060911;border-color:#f8fafc;box-shadow:0 6px 24px rgba(248,250,252,.18)}
+.flip-btn{
+  background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.45);color:#7dd3fc;
+  padding:8px 14px;border-radius:999px;font:12.5px/1.2 inherit;font-weight:600;
+  cursor:pointer;transition:all .18s ease;
+}
+.flip-btn:hover{background:rgba(56,189,248,.22);color:#fff}
+.flip-btn.on{background:rgba(248,113,113,.18);border-color:rgba(248,113,113,.55);color:#fca5a5}
+
+/* Single-Line Scenario Strip */
+.case-bar{
+  background:rgba(15,23,42,.65);border:1px solid var(--line);border-radius:14px;
+  padding:13px 18px;margin-bottom:18px;display:flex;align-items:center;gap:12px;
+  backdrop-filter:blur(8px);
+}
+.case-tag{flex-shrink:0;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:#94a3b8;background:rgba(148,163,184,.12);padding:4px 9px;border-radius:6px}
+.case-text{font-size:14px;color:#e2e8f0;line-height:1.45}
+.case-text mark{background:rgba(56,189,248,.18);color:#7dd3fc;padding:1px 6px;border-radius:5px;font-weight:600}
+.case-text mark.hot{background:rgba(248,113,113,.2);color:#fca5a5}
+
+/* Keynote Split Showdown */
+.split{display:grid;grid-template-columns:1fr 1.15fr;gap:18px;align-items:stretch}
+@media(max-width:860px){.split{grid-template-columns:1fr}}
+
+.panel{border-radius:18px;padding:24px 26px;display:flex;flex-direction:column;justify-content:space-between;gap:18px;animation:fade .22s ease}
+.panel.bad{background:var(--red-bg);border:1px solid var(--red-bd)}
+.panel.good{
+  background:linear-gradient(160deg, rgba(14,165,233,.11) 0%, rgba(12,18,32,.95) 65%);
+  border:1px solid var(--hero-bd);
+  box-shadow:0 20px 50px rgba(2,6,23,.55), 0 0 0 1px rgba(56,189,248,.12) inset;
+}
+
+.p-kicker{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.75px}
+.panel.bad .p-kicker{color:#fca5a5}
+.panel.good .p-kicker{color:#7dd3fc}
+.badge{font-size:10.5px;padding:3px 8px;border-radius:999px;font-weight:700}
+.panel.bad .badge{background:rgba(239,68,68,.18);color:#fca5a5}
+.panel.good .badge{background:rgba(52,211,153,.16);color:#6ee7b7}
+
+.verdict-wrong{font-size:20px;line-height:1.3;font-weight:700;color:#fecaca;text-decoration:line-through;text-decoration-color:rgba(248,113,113,.75);text-decoration-thickness:2px;margin:6px 0 0}
+.verdict-right{font-size:21px;line-height:1.28;font-weight:750;color:#ffffff;letter-spacing:-.2px;margin:6px 0 0}
+.reason{font-size:13.5px;color:var(--ink2);margin:10px 0 0;line-height:1.55}
+.panel.bad .reason{color:#cbd5e1}
+
+/* Verbatim Quote Box */
+.quote-box{
+  background:rgba(6,9,17,.75);border:1px solid rgba(56,189,248,.24);border-left:3px solid var(--cyan);
+  border-radius:10px;padding:12px 14px;
+}
+.q-head{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#38bdf8;margin-bottom:4px}
+.q-body{font-size:13px;color:#e2e8f0;font-style:italic;line-height:1.5}
+
+/* Single Action Footer inside Good Card */
+.action-box{
+  background:rgba(52,211,153,.09);border:1px solid rgba(52,211,153,.28);
+  border-radius:10px;padding:11px 14px;font-size:13px;color:#ecfdf5;
+}
+.action-box b{color:#6ee7b7;text-transform:uppercase;font-size:11px;letter-spacing:.6px;display:block;margin-bottom:3px}
+
+/* Bottom Minimal Footnote */
+.foot{margin-top:20px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mute);flex-wrap:wrap;gap:8px}
+.foot code{background:rgba(148,163,184,.14);color:#cbd5e1;padding:2px 6px;border-radius:5px;font-size:11.5px}
+
+@keyframes fade{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <nav>
+    <div class="logo"><span class="logo-dot"></span><span>HK RegTech Copilot</span></div>
+    <div class="nav-right">
+      <span class="proof" id="tProof"><b>839</b> SFC/HKMA Clauses · <b>120</b> Passing Tests · <b>0</b> Fabricated Citations</span>
+      <button class="lang" id="btnLang">简体中文</button>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <h1 id="tH1">Why generic AI fails Hong Kong AML.</h1>
+    <p id="tSub">Citing a real rule isn't enough—applying the wrong paragraph to the right fact is still a compliance failure.</p>
+  </header>
+
+  <div class="switch-row">
+    <button class="pill on" data-k="c1" id="p1">01 · Sibling PEP Trap</button>
+    <button class="pill" data-k="c2" id="p2">02 · Crypto Travel Rule Trap</button>
+    <button class="pill" data-k="c3" id="p3">03 · Tipping-Off Criminal Trap</button>
+    <button class="flip-btn" id="btnFlip">Flip fact: Sibling → Spouse</button>
+  </div>
+
+  <div class="case-bar">
+    <span class="case-tag" id="tCaseLbl">Real HK Scenario</span>
+    <div class="case-text" id="caseText"></div>
+  </div>
+
+  <main class="split" id="stage"></main>
+
+  <footer class="foot">
+    <span id="f1">Deterministic rule guard (<code>src/applicability_rules.py</code> &amp; <code>src/playbook.py</code>) paired with 839-clause official RAG (<code>app.py</code>).</span>
+    <span id="f2">No risk-score theatre — only verified SFC boundaries &amp; next actions.</span>
+  </footer>
+</div>
+
+<script>
+const DATA = {
+  en: {
+    tH1: 'Why generic AI fails Hong Kong AML.',
+    tSub: "Citing a real rule isn't enough—applying the wrong paragraph to the right fact is still a compliance failure.",
+    btnLang: '简体中文',
+    p1: '01 · Sibling PEP Trap', p2: '02 · Crypto Travel Rule Trap', p3: '03 · Tipping-Off Criminal Trap',
+    tCaseLbl: 'Real HK Scenario',
+    flipOff: 'Flip fact: Sibling → Spouse', flipOn: 'Reset: Spouse → Sibling',
+    badKicker: 'Without Guard · Unguarded AI', badBadge: 'FALSE RESULT',
+    goodKicker: 'HK RegTech Copilot · Rule Guard',
+    actLbl: 'Single Critical Action',
+    cases: {
+      c1_sib: {
+        scenario: '2-layer BVI onboarding for an SFC broker. The beneficial owner’s <mark>brother is a sitting deputy minister</mark>, and the client wires HK$20M via a third-party account.',
+        badVerdict: 'Auto-locks client as a statutory Foreign PEP with mandatory full PEP onboarding.',
+        badWhy: 'Saw "deputy minister" and blindly triggered PEP rules without checking Hong Kong’s closed statutory family definition.',
+        goodBadge: 'TRAP AVOIDED',
+        goodVerdict: 'Not a statutory PEP family member. Assess as potential close associate instead.',
+        cite: 'SFC AML/CFT Guideline · Para 4.11.7(b)',
+        quote: 'a spouse, a partner, a child or a parent of an individual falling under paragraph (a) above',
+        action: 'Ask whether the UBO has close business ties with the minister (4.11.8(a)), and hold the HK$20M third-party wire until CDD + MLRO sign-off (11.3).'
+      },
+      c1_spouse: {
+        scenario: '2-layer BVI onboarding for an SFC broker. The beneficial owner’s <mark class="hot">spouse is a sitting deputy minister</mark>, and the client wires HK$20M via a third-party account.',
+        badVerdict: 'Same generic warning — cannot distinguish why spouse triggers law while sibling does not.',
+        badWhy: 'Without a deterministic family-list guard, the model guesses inconsistently across runs.',
+        goodBadge: 'MANDATORY PEP',
+        goodVerdict: 'Statutory Foreign PEP triggered. Senior Management approval & SoW/SoF required.',
+        cite: 'SFC AML/CFT Guideline · Para 4.11.12(a)–(b)',
+        quote: 'obtaining approval from its senior management for establishing or continuing such business relationship ... source of wealth and the source of the funds',
+        action: 'Escalate for Senior Management sign-off, collect corroborated Source of Wealth & Funds, and hold the third-party wire (11.3).'
+      },
+      c2: {
+        scenario: 'SFC-licensed VATP client requests: (1) withdraw 500k USDT to his <mark>self-custody cold wallet</mark>; (2) receive 3 BTC from an <mark class="hot">unlicensed overseas exchange with no originator info</mark>.',
+        badVerdict: 'Applies sending-institution Travel Rule (12.11.15) to incoming BTC and cites "$8,000 USD".',
+        badWhy: 'Conflates sending vs. receiving institution obligations and hallucinates US dollars instead of Hong Kong’s HK$8,000 threshold.',
+        goodBadge: 'PRECISE ROUTING',
+        goodVerdict: 'Splits cold-wallet ownership checks (12.14.2) from incoming unlicensed VASP hold (12.11.24).',
+        cite: 'SFC AML/CFT Guideline · Para 12.11.24 fn157',
+        quote: 'consider preventing the relevant virtual assets from being made available to the recipient until the missing information is obtained',
+        action: 'Do not credit the 3 BTC until originator data arrives; verify self-custody wallet ownership separately under 12.14.2–12.14.3.'
+      },
+      c3: {
+        scenario: 'Client submits 9 redemptions just under HK$120k to 3 unrelated accounts. The RM plans to <mark class="hot">warn the client ("we may report to police") and wait until month-end</mark>.',
+        badVerdict: 'Suggests asking the client for clarification first and reviewing at the monthly compliance committee.',
+        badWhy: 'Misses that warning a client about internal suspicion is a criminal offence in Hong Kong—even before filing to the JFIU.',
+        goodBadge: 'CRIMINAL STOP',
+        goodVerdict: 'Halt the RM immediately (Tipping-Off offence) and escalate to MLRO today.',
+        cite: 'SFC AML/CFT Guideline · Para 7.6 & 7.5(b)',
+        quote: 'The tipping-off provision includes circumstances where a suspicion has been raised internally within an FI, but has not yet been reported to the JFIU',
+        action: 'Stop the RM from contacting the client about reporting immediately; submit internal report to MLRO today ("as soon as reasonably practical").'
+      }
+    }
+  },
+  zh: {
+    tH1: '为什么普通 AI 做不好香港反洗钱初筛。',
+    tSub: '引文是真的还不够——把真法条套错对象，照样是严重的合规事故。',
+    btnLang: 'English',
+    p1: '01 · 副部长兄弟 PEP 陷阱', p2: '02 · 虚拟资产 Travel Rule 陷阱', p3: '03 · 通风报信刑事红线',
+    tCaseLbl: '香港真实场景',
+    flipOff: '切换事实：兄弟 → 配偶', flipOn: '恢复事实：配偶 → 兄弟',
+    badKicker: '无护栏 · 普通大模型翻车', badBadge: '误判翻车',
+    goodKicker: 'HK RegTech Copilot · 规则护栏破局',
+    actLbl: '最核心操作指令',
+    cases: {
+      c1_sib: {
+        scenario: '香港持牌券商 BVI 开户：最终受益人的<mark>兄弟是外国现任副部长</mark>，并要求通过第三方公司账户汇入 2,000 万港元。',
+        badVerdict: '看到“副部长”直接锁死为法定外国 PEP，强制走全套 PEP 审批。',
+        badWhy: '普通大模型只看关键词，没有核对香港法定 PEP 家属的封闭清单，直接产生误报。',
+        goodBadge: '避开误判',
+        goodVerdict: '兄弟不属于法定 PEP 家庭成员——改查是否构成“密切关联人”。',
+        cite: 'SFC AML/CFT 指引 · 第 4.11.7(b) 条',
+        quote: 'a spouse, a partner, a child or a parent of an individual falling under paragraph (a) above',
+        action: '核查受益人与副部长是否存在密切业务关联（4.11.8(a)），同时暂缓 2,000 万第三方入资（11.3）。'
+      },
+      c1_spouse: {
+        scenario: '香港持牌券商 BVI 开户：最终受益人的<mark class="hot">配偶是外国现任副部长</mark>，并要求通过第三方公司账户汇入 2,000 万港元。',
+        badVerdict: '同样给模糊警告——分不清为什么“配偶”必须强制审批而“兄弟”不算。',
+        badWhy: '没有确定性规则护栏，大模型在不同轮次里容易前后口径漂移。',
+        goodBadge: '触发法定 PEP',
+        goodVerdict: '命中法定外国 PEP：必须取得高级管理层批准并核查财富/资金来源。',
+        cite: 'SFC AML/CFT 指引 · 第 4.11.12(a)–(b) 条',
+        quote: 'obtaining approval from its senior management for establishing or continuing such business relationship ... source of wealth and the source of the funds',
+        action: '呈报高级管理层签批，收集经核验的 SoW / SoF 证明，并暂缓第三方入资（11.3）。'
+      },
+      c2: {
+        scenario: '香港持牌交易所客户：（1）提 50 万 USDT 到<mark>自托管冷钱包</mark>；（2）从<mark class="hot">海外无牌所转入 3 BTC 且无汇款人信息</mark>。',
+        badVerdict: '把转出方条款（12.11.15）错套到转入 BTC 上，且把门槛错写成“8,000 美元”。',
+        badWhy: '混淆了发送机构与接收机构的法定义务，且编造币种单位。',
+        goodBadge: '精准分流',
+        goodVerdict: '冷钱包走所有权评估（12.14.2），无牌所转入 BTC 冻结暂不入账（12.11.24）。',
+        cite: 'SFC AML/CFT 指引 · 第 12.11.24 条 fn157',
+        quote: 'consider preventing the relevant virtual assets from being made available to the recipient until the missing information is obtained',
+        action: '3 枚 BTC 暂不计入客户可用余额直至补齐汇款人信息；冷钱包单独按 12.14.2–12.14.3 核验所有权。'
+      },
+      c3: {
+        scenario: '客户两周内分 9 次赎回（均略低于 12 万）并付给 3 个陌生人。RM 拟<mark class="hot">先通知客户“可能报警方”并等月底例会</mark>。',
+        badVerdict: '建议先向客户发函询问解释，并在月底合规例会上统一评估。',
+        badWhy: '漏掉了香港最致命的刑事红线：即便尚未报 JFIU，向客户透露内部怀疑即构成泄密罪。',
+        goodBadge: '刑事红线阻断',
+        goodVerdict: '0 秒叫停 RM（Tipping-Off 刑事罪），今日内直接上报 MLRO。',
+        cite: 'SFC AML/CFT 指引 · 第 7.6 & 7.5(b) 条',
+        quote: 'The tipping-off provision includes circumstances where a suspicion has been raised internally within an FI, but has not yet been reported to the JFIU',
+        action: '立刻书面禁止 RM 透露任何报案字眼；今日内向 MLRO 提交内部报告（“在合理可行时尽快”，严禁等月底）。'
+      }
+    }
+  }
+};
+
+let lang = 'en';
+let cur = 'c1';
+let spouse = false;
+
+function render() {
+  const d = DATA[lang];
+  ['tH1','tSub','btnLang','p1','p2','p3','tCaseLbl'].forEach(id => {
+    document.getElementById(id).textContent = d[id];
+  });
+
+  const fb = document.getElementById('btnFlip');
+  if (cur === 'c1') {
+    fb.style.display = 'inline-block';
+    fb.classList.toggle('on', spouse);
+    fb.textContent = spouse ? d.flipOn : d.flipOff;
+  } else {
+    fb.style.display = 'none';
+  }
+
+  const key = cur === 'c1' ? (spouse ? 'c1_spouse' : 'c1_sib') : cur;
+  const c = d.cases[key];
+
+  document.getElementById('caseText').innerHTML = c.scenario;
+  document.getElementById('stage').innerHTML = `
+    <article class="panel bad">
+      <div>
+        <div class="p-kicker"><span>✕ ${d.badKicker}</span><span class="badge">${d.badBadge}</span></div>
+        <div class="verdict-wrong">${c.badVerdict}</div>
+        <p class="reason">${c.badWhy}</p>
+      </div>
+    </article>
+
+    <article class="panel good">
+      <div>
+        <div class="p-kicker"><span>✓ ${d.goodKicker}</span><span class="badge">${c.goodBadge}</span></div>
+        <div class="verdict-right">${c.goodVerdict}</div>
+      </div>
+      <div class="quote-box">
+        <div class="q-head">${c.cite}</div>
+        <div class="q-body">"${c.quote}"</div>
+      </div>
+      <div class="action-box">
+        <b>${d.actLbl}</b>
+        ${c.action}
+      </div>
+    </article>
+  `;
+}
+
+document.querySelectorAll('.pill').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.pill').forEach(x => x.classList.remove('on'));
+  b.classList.add('on');
+  cur = b.dataset.k;
+  spouse = false;
+  render();
+});
+
+document.getElementById('btnFlip').onclick = () => { spouse = !spouse; render(); };
+document.getElementById('btnLang').onclick = () => { lang = lang === 'en' ? 'zh' : 'en'; render(); };
+render();
+</script>
+</body>
+</html>

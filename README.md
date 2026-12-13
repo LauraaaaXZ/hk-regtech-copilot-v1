@@ -6,6 +6,12 @@ Design principle: **No Citation, No Claim.**
 
 > Prototype for demonstration and learning. Not legal or compliance advice.
 
+## Interactive Demo & 45s Walkthrough
+
+- **Interactive showcase:** [Live Demo (GitHub Pages)](https://lauraaaaxz.github.io/hk-regtech-copilot-v1/) · [Local HTML](docs/index.html) · [45s Voiced Video (`demo.mp4`)](docs/demo.mp4)
+
+![HK RegTech Copilot Demo](docs/demo.gif)
+
 ---
 
 ## What a report looks like
